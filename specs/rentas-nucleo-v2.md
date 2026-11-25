@@ -86,7 +86,7 @@ Flujo: `Persona → DJ presentada → Anexo por predio (+niveles, obras, usos) �
   - Una tabla `catalogos` (grupo + código único) y `reglas_muni`; se editan en Maestros → "Catálogos y reglas". El código no se edita; las filas `sistema` no se desactivan.
   - Seed idempotente: crea lo que falta y no pisa lo editado por la muni.
   - Valores por defecto elegidos (conservadores, editables): motivos DECLARATIVA salvo ACTUALIZACION_DATOS; J05 = INSCRIPCION, COMPRA, MODIFICACION, ACTUALIZACION_DATOS; J11 = mes siguiente; J16 = permitido.
-  - Pendiente: pedir a Lurín el contenido de sus catálogos (solo catálogos, sin personas) y ajustar el seed.
+  - Cerrado (rama `feat/rentas-v2-pendientes`): el contenido de los catálogos de Lurín se extrajo de su base y se agregó al seed, solo aditivo (39 ítems; sin personas).
 - [x] Fase 1: Personas (C1, C2) + conversión de los contribuyentes actuales (decisión 7). No toca el cálculo (rama `feat/rentas-v2-personas`).
   - Tablas `contribuyente_documentos` (tipo + número único), `_contactos`, `_relacionados` y `_beneficios`; estado `EstadoPersona`. `tipoDoc`/`numDoc` de `contribuyentes` quedan como copia del documento principal para caja, valores y coactiva.
   - API: `PATCH :id/estado` (P01 → 409 con el monto de la deuda a la fecha), `POST :id/aprobar-excepcion` y `DELETE :id` (SUPERVISOR/ADMIN), `POST :id/beneficios` y `PATCH …/revocar`, `GET por-documento` (P10).
@@ -132,7 +132,7 @@ Flujo: `Persona → DJ presentada → Anexo por predio (+niveles, obras, usos) �
   - Elegido por ser lo conservador: el incremento, el factor y los valores de obras no tienen valor nacional en el seed (cambian con cada RM); la de oficio no se liquida sola ni se salta la revisión; la objeción no se salta la revisión J14 aunque sea anterior al plazo.
   - De paso: un descargo lo puede presentar quien es **o fue** titular (antes, tras la compra de otro, el vendedor quedaba en baja y su propio descargo se rechazaba).
   - Como todo parámetro del año, V03 y V05 no se editan en un año que ya tiene deuda: rigen desde el año que se abra con ellos.
-  - Pendiente: confirmar con la RM vigente la clasificación con que se deprecian las obras (hoy, la del primer nivel).
+  - **RM vigente confirmada (V05):** el RNT (RM 172-2016-VIVIENDA y modificatorias) no da a las obras una clasificación propia: sus Tablas 01–04 del Anexo I se eligen por el uso de la edificación (01 vivienda, 02 tiendas y depósitos, 03 edificios de oficinas, 04 salud e industrias) y el art. 33.2 deprecia con un solo factor el área techada, las obras y las instalaciones; la RM 277-2025-VIVIENDA (EF2026) solo remite a "los factores de depreciación en caso correspondan". Vale, pues, la clasificación del primer nivel (casa habitación si no hay niveles) con material, conservación y antigüedad de la obra (arts. 13.1 y 28), igual que en Lurín, donde cada obra declarada lleva la clasificación del predio y su propio material, estado y año.
 - Cada fase va en su propia rama `feat/rentas-v2-<fase>` desde `main` (ya con multi-muni) y con su PR. En cada una: `lint` + `build` + `test`.
 
 ## 5. Verificación
