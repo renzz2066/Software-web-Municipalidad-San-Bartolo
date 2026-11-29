@@ -95,6 +95,8 @@ async function main() {
   // Tributos que genera el cálculo (Fase D). Los códigos de arbitrios = conceptos de tarifas.
   // FRACCION: cuotas de convenios de fraccionamiento (specs/rentas-valores-v1.md, V6).
   // MULTA: multas tributarias (specs/rentas-fiscalizacion-v1.md, decisión 5).
+  // DESCARGO: derecho por emitir un descargo (specs/rentas-descargos-v1.md, K3; código corto
+  // porque Tributo.codigo admite 10 caracteres).
   const tributos = [
     { codigo: 'PREDIAL', nombre: 'IMPUESTO PREDIAL', tipo: 'PREDIAL' as const },
     { codigo: 'RESIDUOS', nombre: 'ARBITRIO RESIDUOS SÓLIDOS', tipo: 'ARBITRIOS' as const },
@@ -103,11 +105,21 @@ async function main() {
     { codigo: 'SERENAZGO', nombre: 'ARBITRIO SERENAZGO', tipo: 'ARBITRIOS' as const },
     { codigo: 'FRACCION', nombre: 'CUOTA DE FRACCIONAMIENTO', tipo: 'OTRO' as const },
     { codigo: 'MULTA', nombre: 'MULTA TRIBUTARIA', tipo: 'MULTA' as const },
+    { codigo: 'DESCARGO', nombre: 'DERECHO DE DESCARGO', tipo: 'TUPA' as const },
   ];
   for (const t of tributos) {
     await prisma.tributo.upsert({ where: { codigo: t.codigo }, update: {}, create: t });
   }
   console.log('Tributos de rentas verificados');
+
+  // TUPA: arancel del descargo (specs/rentas-descargos-v1.md, decisión 2: S/ 5.00 provisorio,
+  // la muni fija su arancel en producción editando la fila). Solo se crea si falta.
+  await prisma.tupa.upsert({
+    where: { codigo: 'DESCARGO' },
+    update: {},
+    create: { codigo: 'DESCARGO', glosa: 'Derecho por emisión de documento de descargo', tasa: 5 },
+  });
+  console.log('TUPA verificada');
 
   // Infracciones del año (Código Tributario; % como SIMUN: Multas_tributarias.dbf). Se editan en Maestros.
   const infracciones = [
