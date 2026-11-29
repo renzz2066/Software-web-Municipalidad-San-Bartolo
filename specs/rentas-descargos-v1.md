@@ -1,5 +1,5 @@
 # Spec: Rentas — Descargos de deuda (v1)
-<!-- Formato fijo 5 secciones. Borrador para aprobación 2026-11-25. Las `*-v1.md` cerradas no se editan. -->
+<!-- Formato fijo 5 secciones. Aprobada 2026-11-28 (las 5 decisiones, confirmadas por el usuario). Las `*-v1.md` cerradas no se editan. -->
 
 Referencia Lurín: schema `S_DESCARGOS` — `tb_descargos_cab` (79,658 docs: `anio`/`numdescargo`,
 `tipodesc` 1–6, `codpersona`, `observaciones` = motivo libre [PRESCRIPCION, AMNISTIA, ERROR, TUPA…],
@@ -83,7 +83,7 @@ Mejoras frente a Lurín (incluidas en v1):
 4. La cuota de derecho es una deuda visible en el estado de cuenta y cobrable en Caja (Lurín cobra
    efectivo en el momento: `recibido`/`vuelto`).
 
-Decisiones (borrador, a confirmar con el usuario antes de implementar):
+Decisiones (aprobadas 2026-11-28 por el usuario):
 1. Modelo cabecera + detalle por cuota (estilo Lurín) con estado nuevo `DESCARGADO` en `EstadoCuenta`, en lugar
    de reutilizar `ANULADO` (así prescripción/exoneración no se confunde con la anulación de una DJ).
    (Recomendado.)
