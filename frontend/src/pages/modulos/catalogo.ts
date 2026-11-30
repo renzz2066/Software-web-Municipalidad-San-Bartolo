@@ -23,7 +23,9 @@ export const MODULOS: Modulo[] = [
     descripcion: 'Registro tributario, recaudación y fiscalización.',
     icono: 'bi bi-house-door',
     submodulos: [
-      { slug: 'registro-tributario', titulo: 'Registro Tributario', icono: 'bi bi-journal-text' },
+      { slug: 'personas', titulo: 'Personas', icono: 'bi bi-people' },
+      { slug: 'predios', titulo: 'Predios', icono: 'bi bi-house' },
+      { slug: 'declaraciones', titulo: 'Declaraciones Juradas', icono: 'bi bi-journal-text' },
       { slug: 'calculo-masivo', titulo: 'Cálculo Masivo', icono: 'bi bi-calculator' },
       { slug: 'control-recaudacion', titulo: 'Control y Recaudación', icono: 'bi bi-graph-up-arrow' },
       { slug: 'fiscalizacion', titulo: 'Fiscalización Tributaria', icono: 'bi bi-search' },

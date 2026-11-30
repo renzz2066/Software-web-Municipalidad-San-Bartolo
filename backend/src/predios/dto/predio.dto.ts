@@ -192,4 +192,19 @@ export class BuscarPrediosDto {
   @Min(1)
   @Max(30)
   limit?: number;
+
+  // Con page: lista paginada de predios únicos (specs/rentas-pantallas-lurin-v1.md, R1).
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  page?: number;
+
+  // Hasta 5000: la usa Exportar de Predios.
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(5000)
+  pageSize?: number;
 }

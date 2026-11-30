@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../../../lib/api'
-import { RUTA_BASE } from '../contribuyentes/tipos'
 import { mensajeError } from '../maestros/maestrosApi'
 import type { PredioApi } from './tipos'
 
@@ -42,7 +41,7 @@ export function MultaDJ({ dj, alCambiar }: { dj: DJ; alCambiar: () => void }) {
           {' '}
           Multa emitida:{' '}
           <Link
-            to={`${RUTA_BASE}/valores/${multa.id}`}
+            to={`/rentas/declaraciones/valores/${multa.id}`}
             className="font-mono font-semibold text-mar underline focus-visible:outline-3 focus-visible:outline-turquesa"
           >
             RM N° {multa.anio}-{multa.numero}

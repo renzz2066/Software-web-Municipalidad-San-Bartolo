@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { PageHeader } from '../../../components/layout/PageHeader'
 import { api } from '../../../lib/api'
-import { RUTA_BASE, documentoTexto, soles } from '../contribuyentes/tipos'
+import { documentoTexto, soles, RUTA_PERSONAS } from '../contribuyentes/tipos'
 import { mensajeError } from '../maestros/maestrosApi'
 import { direccionPredio } from '../valores/valoresApi'
 import { ESTILO_CONVENIO, ETIQUETA_CONVENIO, type Convenio } from './fraccionamientoApi'
@@ -41,7 +41,7 @@ export function ConvenioImprimible() {
         <PageHeader
           titulo="Convenio de fraccionamiento"
           descripcion={c ? `N° ${c.numero}` : undefined}
-          volverA={{ etiqueta: 'Ficha del contribuyente', ruta: c ? `${RUTA_BASE}/contribuyentes/${c.contribuyente.id}` : RUTA_BASE }}
+          volverA={{ etiqueta: 'Ficha del contribuyente', ruta: c ? `${RUTA_PERSONAS}/${c.contribuyente.id}` : RUTA_PERSONAS }}
           accion={{ etiqueta: 'Imprimir / PDF', icono: 'bi bi-printer', onClick: () => window.print(), disabled: !c }}
         />
 

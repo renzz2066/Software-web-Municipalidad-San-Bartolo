@@ -7,20 +7,7 @@ import { useCatalogo, type ItemCatalogo } from '../catalogos/catalogosApi'
 import { mensajeError } from '../maestros/maestrosApi'
 import { SelectorDireccion } from '../direcciones/SelectorDireccion'
 import { RUTA_DIRECCIONES, useConfigDirecciones, type ConfigDirecciones, type DireccionElegida } from '../direcciones/direccionesApi'
-import {
-  RUTA_BASE,
-  SIN_DOCUMENTO,
-  TIPOS_PERSONA,
-  componerNombre,
-  errorDocumento,
-  formatoConsultable,
-  partirNombre,
-  type Contribuyente,
-  type ContribuyenteResumen,
-  type ConsultaIdentidad,
-  type TipoPersona,
-  type Ubigeo,
-} from './tipos'
+import { RUTA_PERSONAS, SIN_DOCUMENTO, TIPOS_PERSONA, componerNombre, errorDocumento, formatoConsultable, partirNombre, type Contribuyente, type ContribuyenteResumen, type ConsultaIdentidad, type TipoPersona, type Ubigeo } from './tipos'
 
 // Alta y edición de persona (specs/rentas-nucleo-v2.md, Fase 1; reglas P05–P18). Con :id edita.
 // Nombres separados, varios documentos, contactos y relacionados, perfil y clasificación.
@@ -502,7 +489,7 @@ export function ContribuyenteForm() {
       const { data } = editando
         ? await api.patch<ContribuyenteResumen>(`/contribuyentes/${id}`, body)
         : await api.post<ContribuyenteResumen>('/contribuyentes', body)
-      navigate(`${RUTA_BASE}/contribuyentes/${data.id}`)
+      navigate(`${RUTA_PERSONAS}/${data.id}`)
     } catch (err) {
       setError(mensajeError(err))
     } finally {
@@ -510,7 +497,7 @@ export function ContribuyenteForm() {
     }
   }
 
-  const volver = editando ? `${RUTA_BASE}/contribuyentes/${id}` : RUTA_BASE
+  const volver = editando ? `${RUTA_PERSONAS}/${id}` : RUTA_PERSONAS
   const heredado = textoHeredado(form, config)
   const nombrePreview = componerNombre({ ...form, abreviaturaSucesion: tiposSucesion.find((t) => t.codigo === form.tipoSucesion)?.abreviatura })
   const consultable = principal && (principal.tipoDoc === 'DNI' || principal.tipoDoc === 'RUC')
@@ -520,7 +507,7 @@ export function ContribuyenteForm() {
       <div className="mx-auto max-w-content">
         <PageHeader
           titulo={editando ? 'Editar contribuyente' : 'Nuevo contribuyente'}
-          volverA={{ etiqueta: editando ? 'Ficha del contribuyente' : 'Registro Tributario', ruta: volver }}
+          volverA={{ etiqueta: editando ? 'Ficha de la persona' : 'Personas', ruta: volver }}
         />
 
         <main className="mt-4 rounded-panel border border-borde bg-white p-6">
@@ -1026,7 +1013,7 @@ function AvisoConsulta({ consulta }: { consulta: EstadoConsulta }) {
     return (
       <p className="mt-1 text-xs text-amber-700" role="status">
         Ya está inscrito como {datos.nombreCompleto}.{' '}
-        <Link to={`${RUTA_BASE}/contribuyentes/${datos.contribuyenteId}`} className="font-medium underline">
+        <Link to={`${RUTA_PERSONAS}/${datos.contribuyenteId}`} className="font-medium underline">
           Ver ficha
         </Link>
       </p>

@@ -17,7 +17,7 @@ import { HojasResumen } from '../declaraciones/HojasResumen'
 import { RUTA_DJ } from '../declaraciones/djApi'
 import { BeneficiosPersona } from './BeneficiosPersona'
 import { EstadoPersona } from './EstadoPersona'
-import { RUTA_BASE, TIPOS_PERSONA, documentoTexto, soles, type Contribuyente } from './tipos'
+import { TIPOS_PERSONA, documentoTexto, soles, type Contribuyente, RUTA_PERSONAS, RUTA_PREDIOS } from './tipos'
 
 // Ficha 360 del contribuyente (C2): datos, predios, deuda viva y DDJJ en una sola pantalla.
 // Personas v2 (specs/rentas-nucleo-v2.md, Fase 1): estado, documentos, contactos, relacionados y beneficios.
@@ -145,9 +145,9 @@ export function FichaContribuyente() {
           descripcion={
             c ? `${documentoTexto(c)}${c.codigoLegacy ? ` · SIMUN ${c.codigoLegacy}` : ''}` : undefined
           }
-          volverA={{ etiqueta: 'Registro Tributario', ruta: RUTA_BASE }}
+          volverA={{ etiqueta: 'Personas', ruta: RUTA_PERSONAS }}
           accion={
-            c && c.estado !== 'INHABILITADO'
+            c && c.estado !== 'INHABILITADO' && tiene('rentas.declaraciones')
               ? {
                   etiqueta: 'Inscribir predio',
                   icono: 'bi bi-house-add',
@@ -197,13 +197,15 @@ export function FichaContribuyente() {
                   {soles(datos.totalDeuda)}
                 </p>
                 <p className="text-xs text-slate-500">Sin mora; ver pestaña Deuda</p>
-                <Link
-                  to={`${RUTA_BASE}/contribuyentes/${c.id}/editar`}
-                  className="mt-2 inline-block rounded-md border border-mar-profundo/30 px-3 py-1.5 text-sm font-medium text-mar-profundo hover:bg-mar/5 focus-visible:outline-3 focus-visible:outline-turquesa"
-                >
-                  <i aria-hidden="true" className="bi bi-pencil mr-1" />
-                  Editar datos
-                </Link>
+                {tiene('rentas.personas') && (
+                  <Link
+                    to={`${RUTA_PERSONAS}/${c.id}/editar`}
+                    className="mt-2 inline-block rounded-md border border-mar-profundo/30 px-3 py-1.5 text-sm font-medium text-mar-profundo hover:bg-mar/5 focus-visible:outline-3 focus-visible:outline-turquesa"
+                  >
+                    <i aria-hidden="true" className="bi bi-pencil mr-1" />
+                    Editar datos
+                  </Link>
+                )}
               </div>
             </div>
 
@@ -232,7 +234,7 @@ export function FichaContribuyente() {
                           <li key={r.id} className={r.vigente ? '' : 'text-slate-400'}>
                             <span className="font-medium">{nombreDe(tiposRelacionado, r.tipo)}:</span>{' '}
                             {r.persona ? (
-                              <Link to={`${RUTA_BASE}/contribuyentes/${r.persona.id}`} className="text-mar hover:underline">
+                              <Link to={`${RUTA_PERSONAS}/${r.persona.id}`} className="text-mar hover:underline">
                                 {r.nombreCompleto}
                               </Link>
                             ) : (
@@ -332,9 +334,9 @@ export function FichaContribuyente() {
                         <tr
                           key={pc.predio.id}
                           tabIndex={0}
-                          onClick={() => navigate(`${RUTA_BASE}/predios/${pc.predio.id}`)}
+                          onClick={() => navigate(`${RUTA_PREDIOS}/${pc.predio.id}?persona=${c.id}`)}
                           onKeyDown={(e) => {
-                            if (e.key === 'Enter') navigate(`${RUTA_BASE}/predios/${pc.predio.id}`)
+                            if (e.key === 'Enter') navigate(`${RUTA_PREDIOS}/${pc.predio.id}?persona=${c.id}`)
                           }}
                           className="cursor-pointer border-b border-slate-100 hover:bg-slate-50 focus-visible:outline-3 focus-visible:outline-turquesa"
                         >
@@ -354,7 +356,7 @@ export function FichaContribuyente() {
               {pestana === 'ddjj' && (
                 <div className="flex flex-wrap items-center gap-3 border-b border-slate-100 px-4 py-3 text-sm">
                   <span className="text-slate-600">DJ presentadas (un anexo por predio):</span>
-                  <Link to={`${RUTA_DJ}?q=${encodeURIComponent(c.numDoc ?? c.nombreCompleto)}`} className="font-medium text-mar hover:underline">
+                  <Link to={`${RUTA_DJ}?contribuyente=${c.id}`} className="font-medium text-mar hover:underline">
                     Ver las de esta persona
                   </Link>
                   <Link
@@ -387,7 +389,7 @@ export function FichaContribuyente() {
                           <td className="px-4 py-3">{dj.anio}</td>
                           <td className="px-4 py-3">{dj.motivo}</td>
                           <td className="px-4 py-3">
-                            <Link to={`${RUTA_BASE}/predios/${dj.predioId}`} className="font-medium text-mar hover:underline">
+                            <Link to={`${RUTA_PREDIOS}/${dj.predioId}?persona=${c.id}`} className="font-medium text-mar hover:underline">
                               #{dj.predioId}
                             </Link>
                           </td>
@@ -460,7 +462,7 @@ function DeudaALaFecha({ contribuyenteId, refreshKey }: { contribuyenteId: numbe
           />
         </div>
         <Link
-          to={`${RUTA_BASE}/contribuyentes/${contribuyenteId}/estado-cuenta?fecha=${fecha}`}
+          to={`${RUTA_PERSONAS}/${contribuyenteId}/estado-cuenta?fecha=${fecha}`}
           className="rounded-md border border-mar-profundo/30 px-3 py-2 text-sm font-medium text-mar-profundo hover:bg-mar/5 focus-visible:outline-3 focus-visible:outline-turquesa"
         >
           <i aria-hidden="true" className="bi bi-printer mr-1" />

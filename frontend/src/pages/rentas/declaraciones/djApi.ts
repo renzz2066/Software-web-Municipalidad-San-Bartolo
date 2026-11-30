@@ -1,8 +1,8 @@
 // DJ presentada (contrato: backend/src/declaraciones; specs/rentas-nucleo-v2.md, Fase 4; J01–J17).
 import type { DireccionElegida } from '../direcciones/direccionesApi'
-import { RUTA_BASE } from '../contribuyentes/tipos'
+import { RUTA_DECLARACIONES } from '../contribuyentes/tipos'
 
-export const RUTA_DJ = `${RUTA_BASE}/declaraciones`
+export const RUTA_DJ = `${RUTA_DECLARACIONES}`
 
 export type EstadoDj = 'PENDIENTE' | 'EN_REVISION' | 'LIQUIDADA' | 'ANULADA' | 'RECHAZADA'
 

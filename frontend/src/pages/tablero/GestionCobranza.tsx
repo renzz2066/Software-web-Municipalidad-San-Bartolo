@@ -16,7 +16,7 @@ import {
 } from './cobranzaFormato'
 import { Dialogo } from './Dialogo'
 
-const RUTA_FICHA = '/rentas/registro-tributario/contribuyentes'
+const RUTA_FICHA = '/rentas/personas'
 const campoClase =
   'mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus-visible:outline-3 focus-visible:outline-turquesa'
 

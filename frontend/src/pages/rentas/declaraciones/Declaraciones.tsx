@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { PageHeader } from '../../../components/layout/PageHeader'
 import { api } from '../../../lib/api'
 import { nombreDe, useCatalogo } from '../catalogos/catalogosApi'
-import { RUTA_BASE, documentoTexto } from '../contribuyentes/tipos'
+import { documentoTexto } from '../contribuyentes/tipos'
 import { mensajeError } from '../maestros/maestrosApi'
 import { ESTILO_ESTADO_DJ, ETIQUETA_ESTADO_DJ, RUTA_DJ, type DjResumen, type EstadoDj } from './djApi'
+import { PestanasDj } from './PestanasDj'
 
-// Registro Tributario → DJ presentadas (C5). Búsqueda por número (AA-NNNNNNN), nombre o documento.
+// Declaraciones Juradas → Buscar por número (C5; specs/rentas-pantallas-lurin-v1.md, D3): número (AA-NNNNNNN), nombre o documento.
 
 interface Pagina {
   items: DjResumen[]
@@ -64,17 +65,12 @@ export function Declaraciones() {
     <div className="p-4 sm:p-8">
       <div className="mx-auto max-w-content">
         <PageHeader
-          titulo="DJ presentadas"
-          descripcion="Declaraciones juradas con un anexo por predio. Se registran pendientes; la liquidación llega después."
-          volverA={{ etiqueta: 'Registro Tributario', ruta: RUTA_BASE }}
+          titulo="Declaraciones Juradas"
+          descripcion="Todas las DJ presentadas, por número (AA-NNNNNNN), nombre o documento del declarante."
+          volverA={{ etiqueta: 'Rentas', ruta: '/rentas' }}
           accion={{ etiqueta: 'Nueva DJ', icono: 'bi bi-file-earmark-plus', to: `${RUTA_DJ}/nueva` }}
         />
-        <p className="mt-3 text-sm">
-          <Link to={`${RUTA_DJ}/prorrogas`} className="font-medium text-mar hover:underline">
-            <i aria-hidden="true" className="bi bi-calendar-plus mr-1" />
-            Prórrogas de presentación (J16)
-          </Link>
-        </p>
+        <PestanasDj />
 
         <form
           role="search"

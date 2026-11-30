@@ -6,7 +6,7 @@ import type { ItemCatalogo } from '../catalogos/catalogosApi'
 
 // Direcciones únicas (contrato: backend/src/direcciones; specs/rentas-nucleo-v2.md, Fase 2; D01–D05).
 
-export const RUTA_DIRECCIONES = '/rentas/registro-tributario/direcciones'
+export const RUTA_DIRECCIONES = '/rentas/maestros/direcciones'
 export const SUPERVISION = ['SUPERVISOR', 'ADMIN']
 export const MAX_COMPONENTES = 12
 

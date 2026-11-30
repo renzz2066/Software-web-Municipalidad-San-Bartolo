@@ -3,10 +3,9 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { PageHeader } from '../../../components/layout/PageHeader'
 import { api } from '../../../lib/api'
 import { mensajeError } from '../maestros/maestrosApi'
-import { RUTA_BASE } from '../contribuyentes/tipos'
 import { RUTA_DIRECCIONES, type DireccionResumen } from './direccionesApi'
 
-// Registro Tributario → catálogo de direcciones únicas del distrito (C3; D01–D05).
+// Maestros → catálogo de direcciones únicas del distrito (C3; D01–D05).
 
 interface Pagina {
   items: DireccionResumen[]
@@ -66,7 +65,7 @@ export function Direcciones() {
         <PageHeader
           titulo="Direcciones"
           descripcion="Direcciones únicas del distrito: las comparten personas y, más adelante, predios."
-          volverA={{ etiqueta: 'Registro Tributario', ruta: RUTA_BASE }}
+          volverA={{ etiqueta: 'Maestros', ruta: '/rentas/maestros' }}
           accion={{ etiqueta: 'Nueva dirección', icono: 'bi bi-geo-alt', to: `${RUTA_DIRECCIONES}/nueva` }}
         />
 

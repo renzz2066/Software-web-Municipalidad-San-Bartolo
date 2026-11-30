@@ -5,7 +5,7 @@ import { useAuth } from '../../../context/AuthContext'
 import { api } from '../../../lib/api'
 import { nombreDe, useCatalogo } from '../catalogos/catalogosApi'
 import { CLASIFICACIONES, ESTADOS_CONSERVACION, MATERIALES, etiqueta } from '../catalogosConstruccion'
-import { RUTA_BASE } from '../contribuyentes/tipos'
+import { RUTA_PERSONAS, RUTA_PREDIOS } from '../contribuyentes/tipos'
 import { mensajeError } from '../maestros/maestrosApi'
 import { DeterminacionDj } from './DeterminacionDj'
 import { ESTILO_ESTADO_DJ, ETIQUETA_ESTADO_DJ, RUTA_DJ, SUB_MOTIVO_OBJECION, etiquetaPredio, type AnexoApi, type DjDetalle } from './djApi'
@@ -66,7 +66,7 @@ export function FichaDj() {
         <PageHeader
           titulo={dj ? `DJ ${dj.numeroTexto}` : 'Declaración jurada'}
           descripcion={dj ? `${nombreDe(motivos, dj.motivo)}${dj.subMotivo ? ` · ${nombreDe(subMotivos, dj.subMotivo)}` : ''} · presentada el ${dj.fechaPresentacion.slice(0, 10)}` : undefined}
-          volverA={{ etiqueta: 'DJ presentadas', ruta: RUTA_DJ }}
+          volverA={{ etiqueta: 'Declaraciones Juradas', ruta: dj ? `${RUTA_DJ}?contribuyente=${dj.contribuyente.id}` : RUTA_DJ }}
           accion={pendiente ? { etiqueta: 'Editar DJ', icono: 'bi bi-pencil', to: `${RUTA_DJ}/${id}/editar` } : undefined}
         />
 
@@ -82,7 +82,7 @@ export function FichaDj() {
                   <div>
                     <dt className="text-xs font-semibold uppercase tracking-wider text-slate-500">Contribuyente</dt>
                     <dd className="mt-0.5">
-                      <Link to={`${RUTA_BASE}/contribuyentes/${dj.contribuyente.id}`} className="font-medium text-mar hover:underline">
+                      <Link to={`${RUTA_PERSONAS}/${dj.contribuyente.id}`} className="font-medium text-mar hover:underline">
                         {dj.contribuyente.nombreCompleto}
                       </Link>
                     </dd>
@@ -242,7 +242,7 @@ function Anexo({ a }: { a: AnexoApi }) {
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-100 px-4 py-3">
         <h2 className="font-semibold text-mar-profundo">
           Anexo {a.numero} ·{' '}
-          <Link to={`${RUTA_BASE}/predios/${a.predio.id}`} className="text-mar hover:underline">
+          <Link to={`${RUTA_PREDIOS}/${a.predio.id}`} className="text-mar hover:underline">
             {etiquetaPredio(a.predio)}
           </Link>
         </h2>
@@ -312,7 +312,7 @@ function Anexo({ a }: { a: AnexoApi }) {
             <li key={i}>
               <span className="font-medium">{x.rol === 'ADQUIRIENTE' ? 'Adquiriente' : 'Transferente'}:</span>{' '}
               {x.persona ? (
-                <Link to={`${RUTA_BASE}/contribuyentes/${x.persona.id}`} className="text-mar hover:underline">
+                <Link to={`${RUTA_PERSONAS}/${x.persona.id}`} className="text-mar hover:underline">
                   {x.nombreCompleto}
                 </Link>
               ) : (

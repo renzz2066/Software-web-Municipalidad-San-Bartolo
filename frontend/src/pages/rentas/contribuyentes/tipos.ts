@@ -12,6 +12,7 @@ export interface ContribuyenteResumen {
   numDoc: string | null
   nombreCompleto: string
   direccionFiscal: string | null
+  distrito?: string | null // solo en la lista de Personas
   estado: EstadoPersona
 }
 
@@ -106,7 +107,10 @@ export const TIPOS_PERSONA: { value: TipoPersona; label: string }[] = [
 
 export const SIN_DOCUMENTO = 'SIN_DOCUMENTO'
 
-export const RUTA_BASE = '/rentas/registro-tributario'
+// Registro tributario dividido en tres pantallas (specs/rentas-pantallas-lurin-v1.md).
+export const RUTA_PERSONAS = '/rentas/personas'
+export const RUTA_PREDIOS = '/rentas/predios'
+export const RUTA_DECLARACIONES = '/rentas/declaraciones'
 
 const PESOS_RUC = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2]
 

@@ -273,6 +273,10 @@ export class DeclaracionesService {
     return this.determinacion.porContribuyente(contribuyenteId);
   }
 
+  hojaResumen(id: number) {
+    return this.determinacion.hojaResumen(id);
+  }
+
   previaLiquidacion(id: number, dto: LiquidarDjDto) {
     return this.determinacion.previa(id, dto.anios, dto.tributos as Tributo[] | undefined);
   }

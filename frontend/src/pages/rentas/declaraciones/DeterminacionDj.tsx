@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../../context/AuthContext'
 import { api } from '../../../lib/api'
-import { RUTA_BASE } from '../contribuyentes/tipos'
+import { RUTA_PREDIOS } from '../contribuyentes/tipos'
 import { mensajeError } from '../maestros/maestrosApi'
 import type { DjDetalle } from './djApi'
 import {
@@ -328,7 +328,7 @@ function TarjetaAnio({ d }: { d: Determinacion }) {
             {d.predios.map((p) => (
               <tr key={p.predioId} className="border-t border-slate-100 align-top">
                 <td className="px-3 py-1.5">
-                  <Link to={`${RUTA_BASE}/predios/${p.predioId}`} className="text-mar hover:underline">
+                  <Link to={`${RUTA_PREDIOS}/${p.predioId}`} className="text-mar hover:underline">
                     {p.tipo === 'RUSTICO' ? 'PR' : 'PU'} #{p.predioId}
                   </Link>
                   <span className="block text-xs text-slate-500">{p.direccion}</span>

@@ -3,6 +3,7 @@ import { TipoTasaMora } from '@prisma/client';
 import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard.js';
 import { NivelGuard } from '../../auth/guards/nivel.guard.js';
 import { RequireNivel } from '../../auth/decorators/nivel.decorator.js';
+import { NIVELES_REGISTRO } from '../../niveles/niveles-rentas.js';
 import {
   AbrirAnioDto,
   ArancelesDto,
@@ -88,7 +89,7 @@ export class MaestrosController {
 
   // V05: la lista también la usa el formulario de DJ para elegir el código de la obra.
   @Get('valores-obras/:anio')
-  @RequireNivel('rentas.maestros', 'rentas.registro-tributario')
+  @RequireNivel('rentas.maestros', ...NIVELES_REGISTRO)
   listarValoresObras(@Param('anio', ParseIntPipe) anio: number) {
     return this.maestros.listarValoresObras(anio);
   }
@@ -167,7 +168,7 @@ export class MaestrosController {
   }
 
   @Get('infracciones/:anio')
-  @RequireNivel('rentas.maestros', 'rentas.fiscalizacion', 'rentas.registro-tributario')
+  @RequireNivel('rentas.maestros', 'rentas.fiscalizacion', ...NIVELES_REGISTRO)
   listarInfracciones(@Param('anio', ParseIntPipe) anio: number) {
     return this.maestros.listarInfracciones(anio);
   }

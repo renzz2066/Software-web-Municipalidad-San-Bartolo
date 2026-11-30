@@ -6,9 +6,9 @@ import { nombreDe, useCatalogo } from '../catalogos/catalogosApi'
 import { BuscadorContribuyente } from '../contribuyentes/BuscadorContribuyente'
 import { documentoTexto } from '../contribuyentes/tipos'
 import { mensajeError } from '../maestros/maestrosApi'
-import { RUTA_DJ } from './djApi'
+import { PestanasDj } from './PestanasDj'
 
-// Registro Tributario → DJ presentadas → Prórrogas (specs/rentas-nucleo-v2.md, Fase 7; J16, J17).
+// Declaraciones Juradas → Prórrogas (specs/rentas-nucleo-v2.md, Fase 7; J16, J17).
 // General (por ordenanza, para todos): la registra un supervisor y nace aprobada. Individual: queda
 // solicitada hasta que otro supervisor la apruebe o rechace. Una aprobada mueve el plazo de la DJ (J08).
 
@@ -121,10 +121,11 @@ export function Prorrogas() {
     <div className="p-4 sm:p-8">
       <div className="mx-auto max-w-content">
         <PageHeader
-          titulo="Prórrogas de presentación"
-          descripcion="Amplían el plazo para presentar la DJ (J16). Una prórroga aprobada mueve el vencimiento con el que se propone la multa 176.1."
-          volverA={{ etiqueta: 'DJ presentadas', ruta: RUTA_DJ }}
+          titulo="Declaraciones Juradas"
+          descripcion="Prórrogas de presentación (J16): amplían el plazo para presentar la DJ y mueven el vencimiento con el que se propone la multa 176.1."
+          volverA={{ etiqueta: 'Rentas', ruta: '/rentas' }}
         />
+        <PestanasDj />
 
         <div className="mt-6 flex flex-wrap items-end gap-3 rounded-panel border border-borde bg-white p-4">
           <label className="text-sm">

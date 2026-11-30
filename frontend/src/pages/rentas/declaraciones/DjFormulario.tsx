@@ -85,7 +85,7 @@ export function DjFormulario() {
     }
   }
 
-  const volver = editando ? { etiqueta: `DJ ${numero ?? ''}`, ruta: `${RUTA_DJ}/${id}` } : { etiqueta: 'DJ presentadas', ruta: RUTA_DJ }
+  const volver = editando ? { etiqueta: `DJ ${numero ?? ''}`, ruta: `${RUTA_DJ}/${id}` } : { etiqueta: 'Declaraciones Juradas', ruta: params.get('contribuyente') ? `${RUTA_DJ}?contribuyente=${params.get('contribuyente')}` : RUTA_DJ }
 
   return (
     <div className="p-4 sm:p-8">

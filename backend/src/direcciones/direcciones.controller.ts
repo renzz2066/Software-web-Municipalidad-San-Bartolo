@@ -2,15 +2,16 @@ import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Patch
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { NivelGuard } from '../auth/guards/nivel.guard.js';
 import { RequireNivel } from '../auth/decorators/nivel.decorator.js';
+import { NIVELES_REGISTRO } from '../niveles/niveles-rentas.js';
 import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 import type { AuthenticatedUser } from '../auth/types/jwt-payload.type.js';
 import { DireccionesService } from './direcciones.service.js';
 import { ActualizarDireccionDto, BuscarDireccionesDto, CrearDireccionDto, EstadoDireccionDto } from './dto/direccion.dto.js';
 
-// Direcciones únicas (specs/rentas-nucleo-v2.md, Fase 2). C9: se reusa el nivel de Registro Tributario.
+// Direcciones únicas (specs/rentas-nucleo-v2.md, Fase 2). Viven en Maestros y las usan Personas, Predios y DJ (specs/rentas-pantallas-lurin-v1.md, X1).
 // Sin DELETE: una dirección se da de baja (PATCH :id/estado). Editar o dar de baja: supervisor.
 @UseGuards(JwtAuthGuard, NivelGuard)
-@RequireNivel('rentas.registro-tributario')
+@RequireNivel('rentas.maestros', ...NIVELES_REGISTRO)
 @Controller('direcciones')
 export class DireccionesController {
   constructor(private readonly direcciones: DireccionesService) {}

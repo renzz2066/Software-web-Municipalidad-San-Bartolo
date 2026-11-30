@@ -13,7 +13,7 @@ export function ModuloHub({ modulo }: { modulo: Modulo }) {
     <div className="mx-auto max-w-content p-4 sm:p-8">
       <PageHeader
         titulo={modulo.titulo}
-        descripcion="Estructura visual. Funcionalidad pendiente."
+        descripcion={modulo.descripcion}
         volverA={{ etiqueta: 'Inicio', ruta: '/' }}
       />
 

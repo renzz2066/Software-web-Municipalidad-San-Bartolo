@@ -76,10 +76,10 @@ export class PrediosService {
     return { zonas, urbanizaciones, vias };
   }
 
-  async buscar(dto: { q?: string; limit?: number }) {
+  async buscar(dto: { q?: string; limit?: number; page?: number; pageSize?: number }) {
     const q = dto.q?.trim() ?? '';
     const palabras = q.split(/\s+/).filter(Boolean).slice(0, 6);
-    const where: Prisma.PredioWhereInput = /^\d+$/.test(q)
+    const filtro: Prisma.PredioWhereInput = /^\d+$/.test(q)
       ? { OR: [...(q.length <= 9 ? [{ id: Number(q) }] : []), { codigoLegacy: { startsWith: q } }, { codigoCatastro: { startsWith: q } }] }
       : {
           AND: palabras.map((p) => ({
@@ -90,8 +90,10 @@ export class PrediosService {
             ],
           })),
         };
+    const where: Prisma.PredioWhereInput = { ...filtro, estado: { not: EstadoRegistro.BAJA } };
+    if (dto.page) return this.listar(where, dto.page, dto.pageSize ?? 20);
     const items = await this.prisma.predio.findMany({
-      where: { ...where, estado: { not: EstadoRegistro.BAJA } },
+      where,
       select: {
         id: true,
         nombre: true,
@@ -106,6 +108,49 @@ export class PrediosService {
       take: dto.limit ?? 10,
     });
     return { items };
+  }
+
+  // Lista de predios únicos (specs/rentas-pantallas-lurin-v1.md, R1): las columnas del registro
+  // de predios. Zona, urbanización y vía salen del predio o, si faltan, de su dirección única.
+  private async listar(where: Prisma.PredioWhereInput, page: number, pageSize: number) {
+    const ubicacion = { zona: { select: { nombre: true } }, urbanizacion: { select: { nombre: true } }, via: { select: { tipoVia: true, nombre: true } } };
+    // Solo lectura: Promise.all (la forma batch de $transaction está bloqueada por auditoría).
+    const [filas, total] = await Promise.all([
+      this.prisma.predio.findMany({
+        where,
+        select: {
+          id: true,
+          codigoLegacy: true,
+          codigoCatastro: true,
+          tipo: true,
+          nombre: true,
+          estado: true,
+          areaTerreno: true,
+          frontis: true,
+          manzana: true,
+          lote: true,
+          ...ubicacion,
+          direccion: { select: { direccion: true, ...ubicacion } },
+          _count: { select: { contribuyentes: { where: { estado: EstadoRegistro.ACTIVO } } } },
+        },
+        orderBy: { id: 'desc' },
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+      }),
+      this.prisma.predio.count({ where }),
+    ]);
+    const items = filas.map(({ direccion, zona, urbanizacion, via, _count, ...p }) => {
+      const v = via ?? direccion?.via ?? null;
+      return {
+        ...p,
+        zona: (zona ?? direccion?.zona)?.nombre ?? null,
+        urbanizacion: (urbanizacion ?? direccion?.urbanizacion)?.nombre ?? null,
+        via: v ? `${v.tipoVia} ${v.nombre}` : null,
+        direccion: direccion?.direccion ?? null,
+        titulares: _count.contribuyentes,
+      };
+    });
+    return { items, total, page, pageSize };
   }
 
   async findOne(id: number) {

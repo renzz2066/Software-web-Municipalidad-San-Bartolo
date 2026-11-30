@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { RUTA_BASE, soles } from '../contribuyentes/tipos'
+import { soles, RUTA_PERSONAS } from '../contribuyentes/tipos'
 import { direccionPredio, type ResultadoEmision as Resultado } from './valoresApi'
 
 // Resultado de POST /rentas/valores/{simular|ejecutar}.
@@ -59,7 +59,7 @@ export function ResultadoEmision({ r }: { r: Resultado }) {
           <ul className="mt-1 list-disc pl-5">
             {r.recalcular.map((c) => (
               <li key={c.id}>
-                <Link to={`${RUTA_BASE}/contribuyentes/${c.id}`} className="underline hover:text-amber-900">
+                <Link to={`${RUTA_PERSONAS}/${c.id}`} className="underline hover:text-amber-900">
                   {c.nombreCompleto ?? `Contribuyente #${c.id}`}
                 </Link>
                 {c.numDoc && <span className="font-mono text-xs"> · {c.tipoDoc} {c.numDoc}</span>}

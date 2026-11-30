@@ -75,7 +75,9 @@ export const NIVELES_CATALOGO: NivelDef[] = [
 
   // Esqueleto de módulos SIMUN (specs/modulos-esqueleto-v1.md): sin funciones aún.
   ...modulo('rentas', 'Rentas', 'Registro tributario, recaudación y fiscalización.', 1, [
-    ['registro-tributario', 'Registro Tributario'],
+    ['personas', 'Personas'],
+    ['predios', 'Predios'],
+    ['declaraciones', 'Declaraciones Juradas'],
     ['calculo-masivo', 'Cálculo Masivo'],
     ['control-recaudacion', 'Control y Recaudación'],
     ['fiscalizacion', 'Fiscalización Tributaria'],

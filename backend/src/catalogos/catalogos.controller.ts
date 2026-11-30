@@ -2,11 +2,12 @@ import { Body, Controller, Get, Param, ParseIntPipe, Patch, Post, Put, Query, Us
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { NivelGuard } from '../auth/guards/nivel.guard.js';
 import { RequireNivel } from '../auth/decorators/nivel.decorator.js';
+import { NIVELES_REGISTRO } from '../niveles/niveles-rentas.js';
 import { CatalogosService } from './catalogos.service.js';
 import { ActualizarCatalogoDto, CrearCatalogoDto, GuardarReglaDto, ListarCatalogoDto } from './dto/catalogo.dto.js';
 
 // Lectura: la usan los formularios de Rentas. Escritura: solo Maestros (C9: se reusan los niveles).
-const LECTORES = ['rentas.maestros', 'rentas.registro-tributario', 'rentas.calculo-masivo', 'rentas.fiscalizacion'];
+const LECTORES = ['rentas.maestros', ...NIVELES_REGISTRO, 'rentas.calculo-masivo', 'rentas.fiscalizacion'];
 
 @UseGuards(JwtAuthGuard, NivelGuard)
 @RequireNivel('rentas.maestros')
