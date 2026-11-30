@@ -5,6 +5,8 @@ import { PrediosModule } from '../predios/predios.module.js';
 import { CalculoController } from './calculo/calculo.controller.js';
 import { DeterminacionService } from './calculo/determinacion.service.js';
 import { DeterminacionMasivaService } from './calculo/masiva.service.js';
+import { DescargosController } from './descargos/descargos.controller.js';
+import { DescargosService } from './descargos/descargos.service.js';
 import { EstadoCuentaController } from './estado-cuenta/estado-cuenta.controller.js';
 import { EstadoCuentaService } from './estado-cuenta/estado-cuenta.service.js';
 import { FiscalizacionController } from './fiscalizacion/fiscalizacion.controller.js';
@@ -24,10 +26,11 @@ import { ValoresService } from './valores/valores.service.js';
 // Fiscalización v1 (specs/rentas-fiscalizacion-v1.md): expedientes, fichas, RD por diferencias y multas.
 // Rentas v2 (specs/rentas-nucleo-v2.md): determinación y liquidación de la DJ (Fase 5) y determinación
 // anual masiva (Fase 6, J09), que reemplaza al cálculo de v1.
+// Descargos (specs/rentas-descargos-v1.md): documento con correlativo DESC que baja cuotas PENDIENTE.
 @Module({
   imports: [AuthModule, PrediosModule, CatalogosModule],
-  controllers: [MaestrosController, CalculoController, EstadoCuentaController, ValoresController, FraccionamientoController, TransferenciasController, FiscalizacionController],
-  providers: [MaestrosService, DeterminacionMasivaService, DeterminacionService, EstadoCuentaService, ValoresService, FraccionamientoService, TransferenciasService, FiscalizacionService, MultasService],
+  controllers: [MaestrosController, CalculoController, EstadoCuentaController, ValoresController, FraccionamientoController, TransferenciasController, FiscalizacionController, DescargosController],
+  providers: [MaestrosService, DeterminacionMasivaService, DeterminacionService, EstadoCuentaService, ValoresService, FraccionamientoService, TransferenciasService, FiscalizacionService, MultasService, DescargosService],
   exports: [MaestrosService, EstadoCuentaService, DeterminacionService, MultasService],
 })
 export class RentasModule {}
