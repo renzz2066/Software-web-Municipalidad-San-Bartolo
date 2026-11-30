@@ -29,7 +29,10 @@ export class ContribuyentesController {
     private readonly identidad: IdentidadService,
   ) {}
 
+  // Búsqueda (lectura). K6 de descargos: quien solo tiene `rentas.descargos` necesita
+  // encontrar al contribuyente para emitir; el resto de altas/cambios sigue en su nivel.
   @Get()
+  @RequireNivel('rentas.registro-tributario', 'rentas.descargos')
   buscar(@Query() dto: BuscarContribuyentesDto) {
     return this.contribuyentes.buscar(dto);
   }
