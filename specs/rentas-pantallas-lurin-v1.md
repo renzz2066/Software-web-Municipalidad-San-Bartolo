@@ -13,6 +13,7 @@
 - [x] M2 Permisos: los niveles `rentas.personas`, `rentas.predios` y `rentas.declaraciones`
   reemplazan a `rentas.registro-tributario`. Todo rol que tenía el nivel viejo queda con los
   tres, sin reasignar nada. Los usuarios vuelven a iniciar sesión (el JWT lleva `niveles`).
+  El nivel viejo se queda en la BD (sin uso en esta rama) hasta la limpieza de D-e.
 - [x] M3 Rutas viejas: cualquier `/rentas/registro-tributario/...` redirige a su ruta nueva,
   con los mismos parámetros (`contribuyentes/:id` → `/rentas/personas/:id`, etc.).
 - [x] P1 Personas (`/rentas/personas`): lista en tabla con Código, Tipo, Documento, Nombre o
@@ -70,11 +71,10 @@
   `rentas.registro-tributario` no se editan.
 
 ## 3. Diseño (máx 10 líneas)
-Migración idempotente (patrón de `auditoria-gerencial-v1`): `UPDATE niveles SET codigo='rentas.personas'
-WHERE codigo='rentas.registro-tributario'` (se conserva el `id` y por eso los accesos);
-`INSERT` de `rentas.predios` y `rentas.declaraciones` bajo `rentas`; copia de `rol_nivel` de
-personas a ambos (`ON CONFLICT DO NOTHING`); reordena los hijos de `rentas`. Corre en cada base
-de muni (`db:setup:todas` / `migrate deploy`). Backend: **leer** pide cualquiera de
+Migración idempotente y aditiva: `INSERT` de `rentas.personas`, `rentas.predios` y
+`rentas.declaraciones` bajo `rentas` y copia de `rol_nivel` desde `rentas.registro-tributario`
+(`ON CONFLICT DO NOTHING`), que se queda (D-e). Corre en cada base de muni (`db:setup:todas` /
+`migrate deploy`). Backend: **leer** pide cualquiera de
 `NIVELES_REGISTRO`, porque las tres pantallas se consultan entre sí; **escribir** pide el nivel
 propio (personas → contribuyentes, predios → maestro y beneficios, declaraciones → DJ y
 prórrogas). Las direcciones se escriben con cualquiera de los tres o con `rentas.maestros`.
@@ -91,6 +91,11 @@ Arb. M., DJ unificadas, estado "Fiscalizado" ni cambios de schema.
   del endpoint, nunca con un cambio de schema en esta spec.
 - **D-d Privacidad**: el inventario de pantallas de Lurín (PDF con datos reales) no entra al
   repo; solo puede ir a `docs/privado/`.
+- **D-e Base compartida (decidido 1/12/2026)**: la primera versión renombraba el nivel viejo, pero
+  en Supabase (dev) trabaja `feat/rentas-v2-pendientes` (descargos), que aún usa
+  `rentas.registro-tributario`; renombrarlo le quitaba el acceso. Por eso la migración es aditiva.
+  Pendiente: una migración de limpieza que borre `rentas.registro-tributario` y sus `rol_nivel`
+  cuando esa rama y esta estén en `main`.
 
 ## 4. Tareas
 - [x] Rama `feat/rentas-pantallas-lurin` desde `main`.
@@ -112,8 +117,10 @@ predial de un predio.
 
 Hecho (1/12/2026): backend `lint` 0 · **480/480** tests (nuevos: `niveles-rentas.spec.ts` con la
 metadata real de los controladores y `predios.lista.spec.ts`) · `prisma validate` ok ·
-`db:setup:todas` aplicó `20261201120000_rentas_pantallas_lurin` en `sanbartolo` y `demo`; en BD,
-`rentas.personas` conserva el id del nivel viejo y SUPERVISOR quedó con los tres niveles.
+`db:setup:todas` aplicó `20261201120000_rentas_pantallas_lurin` en `sanbartolo` y `demo`
+(versión que renombraba; la aditiva lo detecta y no duplica nada) y `migrate deploy` la aditiva en
+Supabase: los tres niveles nuevos con ADMIN y SUPERVISOR, y `rentas.registro-tributario` intacto.
+Probada dos veces seguidas en una base de prueba, con y sin el nivel viejo.
 Frontend `tsc -b` 0 · `lint` sin avisos nuevos · **74/74** tests (nuevo: `registroTributario.test.ts`,
 redirecciones M3) · `build` ok. En vivo (`start:lab` + Vite, `admin`): hub con 8 tarjetas; la ruta
 vieja `…/contribuyentes/6` redirige a `/rentas/personas/6`, `…/direcciones` a Maestros y
