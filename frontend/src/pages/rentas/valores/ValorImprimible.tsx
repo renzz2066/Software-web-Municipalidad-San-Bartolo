@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { PageHeader } from '../../../components/layout/PageHeader'
 import { api } from '../../../lib/api'
-import { RUTA_BASE, documentoTexto, soles } from '../contribuyentes/tipos'
+import { documentoTexto, soles, RUTA_PERSONAS, RUTA_PREDIOS } from '../contribuyentes/tipos'
 import { mensajeError } from '../maestros/maestrosApi'
 import { AccionesValor } from './AccionesValor'
 import { RUTA_EXPEDIENTES } from '../fiscalizacion/fiscalizacionApi'
@@ -72,10 +72,10 @@ export function ValorImprimible() {
             ruta: v?.fiscalizacion
               ? `${RUTA_EXPEDIENTES}/${v.fiscalizacion.id}`
               : v?.declaracion
-                ? `${RUTA_BASE}/predios/${v.declaracion.predioId}`
+                ? `${RUTA_PREDIOS}/${v.declaracion.predioId}`
                 : v
-                  ? `${RUTA_BASE}/contribuyentes/${v.contribuyente.id}`
-                  : RUTA_BASE,
+                  ? `${RUTA_PERSONAS}/${v.contribuyente.id}`
+                  : RUTA_PERSONAS,
           }}
           accion={{ etiqueta: 'Imprimir / PDF', icono: 'bi bi-printer', onClick: () => window.print(), disabled: !v }}
         />

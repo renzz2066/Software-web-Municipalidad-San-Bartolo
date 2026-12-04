@@ -335,6 +335,78 @@ export class DeterminacionService {
   }
 
   // HR por año del contribuyente: la vigente (liquidada) y la que espera liquidarse.
+  // Una HR con sus predios (PU/PR) y lo declarado de cada uno, en solo lectura
+  // (specs/rentas-pantallas-lurin-v1.md, D1-c y D2). declarado = vino en la DJ de la HR.
+  async hojaResumen(id: number) {
+    const h = await this.prisma.determinacion.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        anio: true,
+        estado: true,
+        contribuyenteId: true,
+        baseImponible: true,
+        deduccion: true,
+        baseAfecta: true,
+        impuesto: true,
+        derechoEmision: true,
+        arbitrios: true,
+        liquidadaAt: true,
+        dj: { select: { id: true, anio: true, numero: true, estado: true, subMotivo: true } },
+        predios: {
+          orderBy: { id: 'asc' },
+          select: {
+            id: true,
+            predioId: true,
+            tipo: true,
+            origen: true,
+            condicion: true,
+            porcentaje: true,
+            afectoPredial: true,
+            exoneracion: true,
+            terreno: true,
+            construccion: true,
+            obras: true,
+            autoavaluo: true,
+            valorAfecto: true,
+            arbitrios: true,
+            error: true,
+            datos: true,
+            predio: {
+              select: {
+                codigoLegacy: true,
+                nombre: true,
+                usoPredio: true,
+                direccion: { select: { direccion: true } },
+                zona: { select: { nombre: true } },
+                urbanizacion: { select: { nombre: true } },
+                via: { select: { tipoVia: true, nombre: true } },
+              },
+            },
+          },
+        },
+      },
+    });
+    if (!h) throw new NotFoundException('La hoja resumen no existe');
+    // Declarado en ESTA DJ (manual) frente a copiado de otra DJ o del año anterior (automático, J15).
+    const numeroTexto = h.dj ? numeroDj(h.dj.anio, h.dj.numero) : null;
+    return {
+      ...h,
+      dj: h.dj ? { ...h.dj, numeroTexto } : null,
+      predios: h.predios.map(({ predio, ...p }) => ({
+        ...p,
+        declarado: numeroTexto !== null && p.origen.startsWith(`DJ ${numeroTexto} `),
+        codigo: predio.codigoLegacy,
+        nombre: predio.nombre,
+        uso: predio.usoPredio,
+        direccion: predio.direccion?.direccion ?? null,
+        zona: predio.zona?.nombre ?? null,
+        urbanizacion: predio.urbanizacion?.nombre ?? null,
+        via: predio.via ? `${predio.via.tipoVia} ${predio.via.nombre}` : null,
+      })),
+    };
+  }
+
   async porContribuyente(contribuyenteId: number) {
     const filas = await this.prisma.determinacion.findMany({
       where: { contribuyenteId, estado: { in: [EstadoDeterminacion.LIQUIDADA, EstadoDeterminacion.DETERMINADA] } },

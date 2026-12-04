@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { PageHeader } from '../../../components/layout/PageHeader'
 import { api } from '../../../lib/api'
 import { CLASIFICACIONES, COMPONENTES_CORTOS, ESTADOS_CONSERVACION, MATERIALES, etiqueta } from '../catalogosConstruccion'
-import { RUTA_BASE } from '../contribuyentes/tipos'
+import { RUTA_PERSONAS, RUTA_PREDIOS } from '../contribuyentes/tipos'
 import { RUTA_DJ } from '../declaraciones/djApi'
 import { nombreDe, useCatalogo } from '../catalogos/catalogosApi'
 import { mensajeError } from '../maestros/maestrosApi'
@@ -18,6 +18,10 @@ import { direccion, etiquetaMotivo, type PredioApi } from './tipos'
 
 export function Predio() {
   const { id } = useParams()
+  // R2 (specs/rentas-pantallas-lurin-v1.md): vuelve a la persona si se llegó desde su ficha
+  // (?persona=<id>); si no, a la lista de Predios.
+  const [params] = useSearchParams()
+  const desdePersona = params.get('persona')
   const [predio, setPredio] = useState<PredioApi | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [recarga, setRecarga] = useState(0)
@@ -39,7 +43,14 @@ export function Predio() {
     }
   }, [id, recarga])
 
-  const titular = predio?.contribuyentes[0]?.contribuyente
+  // "Personas asociadas" de la lista de Predios abre la ficha en esa sección (#personas).
+  const { hash } = useLocation()
+  const cargado = predio !== null
+  useEffect(() => {
+    if (cargado && hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' })
+  }, [cargado, hash])
+
+  const origen = desdePersona ? predio?.contribuyentes.find((t) => String(t.contribuyente.id) === desdePersona)?.contribuyente : undefined
   const activo = predio?.estado !== 'BAJA'
   // La DJ presentada (v2) es de una persona: rectificación, venta y baja las presenta el titular principal.
   const principal = predio?.contribuyentes.find((t) => t.esPrincipal)?.contribuyente.id ?? predio?.contribuyentes[0]?.contribuyente.id
@@ -50,9 +61,9 @@ export function Predio() {
         <PageHeader
           titulo={predio ? (predio.nombre ?? predio.direccion?.direccion ?? direccion(predio)) : 'Predio'}
           volverA={
-            titular
-              ? { etiqueta: titular.nombreCompleto, ruta: `${RUTA_BASE}/contribuyentes/${titular.id}` }
-              : { etiqueta: 'Registro Tributario', ruta: RUTA_BASE }
+            desdePersona
+              ? { etiqueta: origen?.nombreCompleto ?? 'Ficha de la persona', ruta: `${RUTA_PERSONAS}/${desdePersona}` }
+              : { etiqueta: 'Predios', ruta: RUTA_PREDIOS }
           }
         />
 
@@ -111,7 +122,7 @@ export function Predio() {
                 <ul className="divide-y divide-slate-100">
                   {predio.contribuyentes.map((t) => (
                     <li key={t.contribuyente.id} className="flex items-center justify-between px-4 py-3 text-sm">
-                      <Link to={`${RUTA_BASE}/contribuyentes/${t.contribuyente.id}`} className="font-medium text-mar-profundo hover:underline">
+                      <Link to={`${RUTA_PERSONAS}/${t.contribuyente.id}`} className="font-medium text-mar-profundo hover:underline">
                         {t.contribuyente.nombreCompleto}
                         <span className="ml-2 font-mono text-xs text-slate-500">
                           {t.contribuyente.tipoDoc} {t.contribuyente.numDoc}
@@ -127,7 +138,7 @@ export function Predio() {
               )}
             </Seccion>
 
-            <Seccion titulo="Personas asociadas por año">
+            <Seccion id="personas" titulo="Personas asociadas por año">
               <PersonasPredio predioId={predio.id} recarga={recarga} />
             </Seccion>
 
@@ -214,9 +225,9 @@ export function Predio() {
   )
 }
 
-function Seccion({ titulo, children }: { titulo: string; children: React.ReactNode }) {
+function Seccion({ id, titulo, children }: { id?: string; titulo: string; children: React.ReactNode }) {
   return (
-    <section className="mt-6 rounded-panel border border-borde bg-white" aria-label={titulo}>
+    <section id={id} className="mt-6 scroll-mt-4 rounded-panel border border-borde bg-white" aria-label={titulo}>
       <h2 className="border-b border-slate-100 px-4 py-3 font-semibold text-mar-profundo">{titulo}</h2>
       {children}
     </section>

@@ -45,7 +45,7 @@ export function Documento() {
       <ul className="mt-4 space-y-1 text-xs text-slate-500">
         <li>DNI: 8 dígitos. RENIEC asigna el número de forma correlativa, sin dígito verificador.</li>
         <li>RUC: 11 dígitos, prefijo 10, 15, 16, 17 o 20, con dígito verificador SUNAT (módulo 11).</li>
-        <li>Misma regla que usa el formulario de Registro Tributario; el backend vuelve a validar.</li>
+        <li>Misma regla que usa el formulario de Personas; el backend vuelve a validar.</li>
       </ul>
     </div>
   )

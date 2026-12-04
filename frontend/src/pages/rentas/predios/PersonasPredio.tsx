@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { api } from '../../../lib/api'
 import { nombreDe, useCatalogo } from '../catalogos/catalogosApi'
 import { mensajeError } from '../maestros/maestrosApi'
-import { RUTA_BASE } from '../contribuyentes/tipos'
+import { RUTA_PERSONAS } from '../contribuyentes/tipos'
 import type { PersonaAsociada } from './tipos'
 
 // C4: personas asociadas al predio en un año. "Contribuyente del año" = titular al 1 de enero
@@ -79,7 +79,7 @@ export function PersonasPredio({ predioId, recarga }: { predioId: number; recarg
               {personas.map((p) => (
                 <tr key={p.contribuyente.id} className="border-b border-slate-100">
                   <td className="px-3 py-2">
-                    <Link to={`${RUTA_BASE}/contribuyentes/${p.contribuyente.id}`} className="font-medium text-mar-profundo hover:underline">
+                    <Link to={`${RUTA_PERSONAS}/${p.contribuyente.id}`} className="font-medium text-mar-profundo hover:underline">
                       {p.contribuyente.nombreCompleto}
                     </Link>
                     <span className="ml-2 font-mono text-xs text-slate-500">

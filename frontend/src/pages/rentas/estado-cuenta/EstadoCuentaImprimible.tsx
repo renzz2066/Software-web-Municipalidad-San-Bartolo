@@ -1,6 +1,6 @@
 import { useParams, useSearchParams } from 'react-router-dom'
 import { PageHeader } from '../../../components/layout/PageHeader'
-import { RUTA_BASE } from '../contribuyentes/tipos'
+import { RUTA_PERSONAS } from '../contribuyentes/tipos'
 import { hoyIso, useEstadoCuenta } from './estadoCuentaApi'
 import { TablaEstadoCuenta } from './TablaEstadoCuenta'
 import { NombreMuni } from '../../../muni/MuniContext'
@@ -20,7 +20,7 @@ export function EstadoCuentaImprimible() {
         <PageHeader
           titulo="Estado de cuenta"
           descripcion={`Deuda tributaria al ${fecha}`}
-          volverA={{ etiqueta: 'Ficha del contribuyente', ruta: `${RUTA_BASE}/contribuyentes/${id}` }}
+          volverA={{ etiqueta: 'Ficha del contribuyente', ruta: `${RUTA_PERSONAS}/${id}` }}
           accion={{ etiqueta: 'Imprimir / PDF', icono: 'bi bi-printer', onClick: () => window.print(), disabled: !datos }}
         />
 

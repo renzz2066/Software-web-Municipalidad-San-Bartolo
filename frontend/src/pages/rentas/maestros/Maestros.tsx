@@ -5,6 +5,7 @@ import { useCatalogo } from '../catalogos/catalogosApi'
 import { CLASIFICACIONES, CONCEPTOS_ARBITRIO, ESTADOS_CONSERVACION, MATERIALES } from '../catalogosConstruccion'
 import { Catalogo } from './Catalogo'
 import { CatalogosV2 } from './CatalogosV2'
+import { RUTA_DIRECCIONES } from '../direcciones/direccionesApi'
 import { FormFraccionamiento } from './FormFraccionamiento'
 import { TablaEditable, type Columna } from './TablaEditable'
 import { mensajeError, type ResumenAnio, type Urbanizacion, type Via, type Zona } from './maestrosApi'
@@ -242,6 +243,7 @@ export function Maestros() {
           titulo="Maestros de Rentas"
           descripcion="Parámetros del año para calcular predial y arbitrios."
           volverA={{ etiqueta: 'Rentas', ruta: '/rentas' }}
+          accion={{ etiqueta: 'Direcciones únicas', icono: 'bi bi-geo-alt', to: RUTA_DIRECCIONES }}
         />
 
         <div className="mt-4 rounded-panel border border-borde bg-white p-4 sm:p-6">

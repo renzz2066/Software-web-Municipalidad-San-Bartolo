@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../context/AuthContext'
 import { api } from '../../../lib/api'
 import { mensajeError } from '../maestros/maestrosApi'
-import { ESTILO_ESTADO, ETIQUETA_ESTADO, RUTA_BASE, type Contribuyente } from './tipos'
+import { ESTILO_ESTADO, ETIQUETA_ESTADO, type Contribuyente, RUTA_PERSONAS } from './tipos'
 
 // Estado de la persona (P01, P02, P04, P08, P16). Inhabilitar con deuda devuelve 409 con el monto;
 // habilitar no tiene restricción. Aprobar sin documento y eliminar: solo supervisor o administrador.
@@ -48,7 +48,7 @@ export function EstadoPersona({ c, alCambiar }: { c: Contribuyente; alCambiar: (
     if (!window.confirm(`¿Eliminar a ${c.nombreCompleto}? Solo procede si es un error de digitación sin historia. No se puede deshacer.`)) return
     void ejecutar(
       () => api.delete(`/contribuyentes/${c.id}`),
-      () => navigate(RUTA_BASE),
+      () => navigate(RUTA_PERSONAS),
     )
   }
 

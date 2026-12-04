@@ -303,7 +303,8 @@ export class BuscarContribuyentesDto {
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  @Max(50)
+  // Hasta 5000: la usa Exportar de Personas (specs/rentas-pantallas-lurin-v1.md, P2).
+  @Max(5000)
   pageSize?: number;
 
   @IsOptional()

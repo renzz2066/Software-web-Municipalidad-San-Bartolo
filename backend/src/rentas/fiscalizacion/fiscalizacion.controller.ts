@@ -18,6 +18,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { RequireNivel } from '../../auth/decorators/nivel.decorator.js';
+import { NIVEL_DECLARACIONES } from '../../niveles/niveles-rentas.js';
 import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard.js';
 import { NivelGuard } from '../../auth/guards/nivel.guard.js';
 import { DatosPredioDto, OtraInstalacionDto, PisoDto } from '../../predios/dto/declaracion.dto.js';
@@ -197,10 +198,10 @@ export class FiscalizacionController {
     return this.fiscalizacion.resolver(id, dto.multa178 ?? false);
   }
 
-  // F7: multa 176.1 de una DJ extemporánea; la decide quien registra la DJ (Registro Tributario).
+  // F7: multa 176.1 de una DJ extemporánea; la decide quien registra la DJ (Declaraciones Juradas).
   @Post('declaraciones/:id/multa')
   @HttpCode(HttpStatus.OK)
-  @RequireNivel('rentas.registro-tributario', 'rentas.fiscalizacion')
+  @RequireNivel(NIVEL_DECLARACIONES, 'rentas.fiscalizacion')
   decidirMultaDJ(@Param('id', ParseIntPipe) id: number, @Body() dto: DecisionMultaDto) {
     return this.multas.decidirDJ(id, dto.accion, dto.motivo);
   }

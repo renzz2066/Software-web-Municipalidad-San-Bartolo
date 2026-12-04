@@ -5,7 +5,7 @@ import { useAuth } from '../../../context/AuthContext'
 import { api } from '../../../lib/api'
 import { nombreDe, useCatalogo } from '../catalogos/catalogosApi'
 import { mensajeError } from '../maestros/maestrosApi'
-import { ESTILO_ESTADO, ETIQUETA_ESTADO, RUTA_BASE, documentoTexto } from '../contribuyentes/tipos'
+import { ESTILO_ESTADO, ETIQUETA_ESTADO, documentoTexto, RUTA_PERSONAS } from '../contribuyentes/tipos'
 import { EditorDireccion } from './EditorDireccion'
 import { RUTA_DIRECCIONES, SUPERVISION, type DireccionDetalle } from './direccionesApi'
 
@@ -158,7 +158,7 @@ export function FichaDireccion() {
                   {d.contribuyentes.map((c) => (
                     <li key={c.id}>
                       <Link
-                        to={`${RUTA_BASE}/contribuyentes/${c.id}`}
+                        to={`${RUTA_PERSONAS}/${c.id}`}
                         className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm hover:bg-slate-50 focus-visible:outline-3 focus-visible:outline-turquesa"
                       >
                         <span>

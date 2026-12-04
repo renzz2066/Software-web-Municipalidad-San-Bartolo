@@ -18,6 +18,7 @@ import {
 import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard.js';
 import { NivelGuard } from '../../auth/guards/nivel.guard.js';
 import { RequireNivel } from '../../auth/decorators/nivel.decorator.js';
+import { NIVELES_REGISTRO } from '../../niveles/niveles-rentas.js';
 import { ValoresService } from './valores.service.js';
 
 export class EmisionDto {
@@ -99,7 +100,7 @@ export class ValoresController {
 
   // También lo abre Fiscalización: sus RD de fiscalización (specs/rentas-fiscalizacion-v1.md, decisión 4).
   @Get(':id')
-  @RequireNivel('rentas.control-recaudacion', 'rentas.fiscalizacion', 'rentas.registro-tributario')
+  @RequireNivel('rentas.control-recaudacion', 'rentas.fiscalizacion', ...NIVELES_REGISTRO)
   obtener(@Param('id', ParseIntPipe) id: number) {
     return this.valores.obtener(id);
   }

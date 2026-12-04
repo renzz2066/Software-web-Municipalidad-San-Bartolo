@@ -50,6 +50,7 @@ const SELECT_LISTA = {
   numDoc: true,
   nombreCompleto: true,
   direccionFiscal: true,
+  ubigeo: true,
   estado: true,
 } satisfies Prisma.ContribuyenteSelect;
 
@@ -130,7 +131,13 @@ export class ContribuyentesService {
       }),
       this.prisma.contribuyente.count({ where }),
     ]);
-    return { items, total, page, pageSize };
+    // Distrito por nombre para la lista de Personas (P1).
+    const codigos = [...new Set(items.map((i) => i.ubigeo).filter((u): u is string => !!u))];
+    const ubigeos = codigos.length
+      ? await this.prisma.ubigeo.findMany({ where: { codigo: { in: codigos } }, select: { codigo: true, distrito: true } })
+      : [];
+    const distrito = new Map(ubigeos.map((u) => [u.codigo, u.distrito]));
+    return { items: items.map((i) => ({ ...i, distrito: i.ubigeo ? (distrito.get(i.ubigeo) ?? null) : null })), total, page, pageSize };
   }
 
   // Buscador del campo ubigeo del formulario: código o nombre de distrito/provincia/departamento.

@@ -31,7 +31,7 @@ interface Pagina {
   anio: number | null
 }
 
-const RUTA_FICHA = '/rentas/registro-tributario/contribuyentes'
+const RUTA_FICHA = '/rentas/personas'
 const FILTROS = ['tramo', 'grupo', 'accion', 'estado', 'q'] as const
 type Filtros = Record<(typeof FILTROS)[number], string>
 const TAMANOS = [20, 50, 100]

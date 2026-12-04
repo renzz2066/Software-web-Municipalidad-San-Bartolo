@@ -128,3 +128,101 @@ export interface HojaResumen {
 
 export const soles = (v: Dec | number | null | undefined) =>
   v === null || v === undefined ? '—' : `S/ ${Number(v).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+
+// GET /declaraciones/determinaciones/:id (specs/rentas-pantallas-lurin-v1.md, D1-c y D2): una HR con
+// sus predios y lo declarado que se usó en ese año (DeterminacionPredio.datos).
+export interface NivelDeclarado {
+  nivel: string
+  anioConstruccion: number | null
+  clasificacion: string
+  material: string
+  estadoConservacion: string
+  categorias: string
+  areaPropia: number
+  areaComun: number | null
+  participacion: number | null
+}
+
+export interface ObraDeclarada {
+  descripcion: string
+  cantidad: number
+  valorDeclarado: number | null
+  codigo?: string | null
+  anioConstruccion?: number | null
+  material?: string | null
+  estadoConservacion?: string | null
+}
+
+export interface UsoDeclarado {
+  uso: string
+  subUso: string | null
+  area: number
+  frontis: number | null
+  participacion: number | null
+  fechaInicio: string | null
+  fechaFin: string | null
+  predominante: boolean
+}
+
+export interface DatosPredioAnio {
+  declarado: {
+    areaTerreno: number
+    areaComun: number | null
+    niveles: NivelDeclarado[]
+    obras: ObraDeclarada[]
+    usos: UsoDeclarado[]
+    rusticos: { categoria: string; clasificacion: string | null; hectareas: number }[]
+  }
+  maestro: {
+    tipo: 'URBANO' | 'RUSTICO'
+    frecuenciaBarrido: string | null
+    ubicacionParque: string | null
+    frontis: number | null
+  }
+  arancel: string | null
+  niveles: { nivel: string; area: string; valorUnitario: string; incremento: string; depreciacion: string; valor: string }[]
+  obras?: { descripcion: string; codigo: string | null; cantidad: string; valorUnitario: string | null; factor: string | null; depreciacion: string | null; valor: string }[]
+}
+
+export interface PredioDeLaHoja {
+  id: number
+  predioId: number
+  tipo: 'URBANO' | 'RUSTICO'
+  origen: string
+  declarado: boolean // vino en la DJ de la HR (manual); si no, copia automática
+  condicion: string | null
+  porcentaje: Dec
+  afectoPredial: boolean
+  exoneracion: Dec
+  terreno: Dec | null
+  construccion: Dec | null
+  obras: Dec | null
+  autoavaluo: Dec | null
+  valorAfecto: Dec
+  arbitrios: Dec
+  error: string | null
+  datos: DatosPredioAnio
+  codigo: string | null
+  nombre: string | null
+  uso: string | null
+  direccion: string | null
+  zona: string | null
+  urbanizacion: string | null
+  via: string | null
+}
+
+export interface HojaDetalle {
+  id: number
+  anio: number
+  estado: EstadoDeterminacion
+  contribuyenteId: number
+  baseImponible: Dec
+  deduccion: Dec
+  baseAfecta: Dec
+  impuesto: Dec
+  derechoEmision: Dec
+  arbitrios: Dec
+  liquidadaAt: string | null
+  dj: { id: number; numeroTexto: string; subMotivo: string | null } | null
+  predios: PredioDeLaHoja[]
+}

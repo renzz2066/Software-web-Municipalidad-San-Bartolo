@@ -27,7 +27,10 @@ import { Declaraciones } from './pages/rentas/declaraciones/Declaraciones'
 import { DjFormulario } from './pages/rentas/declaraciones/DjFormulario'
 import { FichaDj } from './pages/rentas/declaraciones/FichaDj'
 import { Prorrogas } from './pages/rentas/declaraciones/Prorrogas'
+import { DeclaracionesContribuyente } from './pages/rentas/declaraciones/DeclaracionesContribuyente'
+import { DeclaracionPredial } from './pages/rentas/declaraciones/DeclaracionPredial'
 import { Predio } from './pages/rentas/predios/Predio'
+import { Predios } from './pages/rentas/predios/Predios'
 import { RedirigeDjV1 } from './pages/rentas/predios/RedirigeDjV1'
 import { EstadoCuentaImprimible } from './pages/rentas/estado-cuenta/EstadoCuentaImprimible'
 import { ControlRecaudacion } from './pages/rentas/valores/ControlRecaudacion'
@@ -54,13 +57,17 @@ import { RecepcionTransferencia } from './pages/coactiva/recepcion-transferencia
 import { AsignarValores } from './pages/coactiva/asignar-valores/AsignarValores'
 import { ProtectedRoute } from './routes/ProtectedRoute'
 import { RequireNivel } from './routes/RequireNivel'
+import { NIVELES_DIRECCIONES, NIVELES_REGISTRO } from './routes/registroTributario'
+import { RedirigeRegistroTributario } from './routes/RedirigeRegistroTributario'
 
 // Submódulos ya implementados; el resto muestra "En construcción".
 const PAGINAS_SUBMODULO: Record<string, ReactNode> = {
   'tablero.auditoria': <Auditoria />,
   'tablero.priorizacion-cobranza': <PriorizacionCobranza />,
   'rentas.maestros': <Maestros />,
-  'rentas.registro-tributario': <Contribuyentes />,
+  'rentas.personas': <Contribuyentes />,
+  'rentas.predios': <Predios />,
+  'rentas.declaraciones': <DeclaracionesContribuyente />,
   'rentas.calculo-masivo': <CalculoMasivo />,
   'rentas.control-recaudacion': <ControlRecaudacion />,
   'rentas.fiscalizacion': <Fiscalizacion />,
@@ -159,126 +166,146 @@ function App() {
             </RequireNivel>
           }
         />
+        {/* Personas, Predios y Declaraciones Juradas (specs/rentas-pantallas-lurin-v1.md). Leer: cualquiera
+            de los tres niveles; registrar o editar: el propio. */}
         <Route
-          path="/rentas/registro-tributario/declaraciones"
+          path="/rentas/personas/nuevo"
           element={
-            <RequireNivel codigo="rentas.registro-tributario">
-              <Declaraciones />
-            </RequireNivel>
-          }
-        />
-        <Route
-          path="/rentas/registro-tributario/declaraciones/nueva"
-          element={
-            <RequireNivel codigo="rentas.registro-tributario">
-              <DjFormulario key="nueva" />
-            </RequireNivel>
-          }
-        />
-        <Route
-          path="/rentas/registro-tributario/declaraciones/prorrogas"
-          element={
-            <RequireNivel codigo="rentas.registro-tributario">
-              <Prorrogas />
-            </RequireNivel>
-          }
-        />
-        <Route
-          path="/rentas/registro-tributario/declaraciones/:id"
-          element={
-            <RequireNivel codigo="rentas.registro-tributario">
-              <FichaDj />
-            </RequireNivel>
-          }
-        />
-        <Route
-          path="/rentas/registro-tributario/declaraciones/:id/editar"
-          element={
-            <RequireNivel codigo="rentas.registro-tributario">
-              <DjFormulario key="editar" />
-            </RequireNivel>
-          }
-        />
-        <Route
-          path="/rentas/registro-tributario/direcciones"
-          element={
-            <RequireNivel codigo="rentas.registro-tributario">
-              <Direcciones />
-            </RequireNivel>
-          }
-        />
-        <Route
-          path="/rentas/registro-tributario/direcciones/nueva"
-          element={
-            <RequireNivel codigo="rentas.registro-tributario">
-              <FichaDireccion key="nueva" />
-            </RequireNivel>
-          }
-        />
-        <Route
-          path="/rentas/registro-tributario/direcciones/:id"
-          element={
-            <RequireNivel codigo="rentas.registro-tributario">
-              <FichaDireccion />
-            </RequireNivel>
-          }
-        />
-        <Route
-          path="/rentas/registro-tributario/contribuyentes/nuevo"
-          element={
-            <RequireNivel codigo="rentas.registro-tributario">
+            <RequireNivel codigo="rentas.personas">
               <ContribuyenteForm />
             </RequireNivel>
           }
         />
         <Route
-          path="/rentas/registro-tributario/contribuyentes/:id"
+          path="/rentas/personas/:id"
           element={
-            <RequireNivel codigo="rentas.registro-tributario">
+            <RequireNivel codigo={NIVELES_REGISTRO}>
               <FichaContribuyente />
             </RequireNivel>
           }
         />
         <Route
-          path="/rentas/registro-tributario/contribuyentes/:id/editar"
+          path="/rentas/personas/:id/editar"
           element={
-            <RequireNivel codigo="rentas.registro-tributario">
+            <RequireNivel codigo="rentas.personas">
               <ContribuyenteForm key="editar" />
             </RequireNivel>
           }
         />
         <Route
-          path="/rentas/registro-tributario/contribuyentes/:id/estado-cuenta"
+          path="/rentas/personas/:id/estado-cuenta"
           element={
-            <RequireNivel codigo="rentas.registro-tributario">
+            <RequireNivel codigo={NIVELES_REGISTRO}>
               <EstadoCuentaImprimible />
             </RequireNivel>
           }
         />
         <Route
-          path="/rentas/registro-tributario/predios/nuevo"
+          path="/rentas/predios/nuevo"
           element={
-            <RequireNivel codigo="rentas.registro-tributario">
+            <RequireNivel codigo="rentas.declaraciones">
               <RedirigeDjV1 />
             </RequireNivel>
           }
         />
         <Route
-          path="/rentas/registro-tributario/predios/:id"
+          path="/rentas/predios/:id"
           element={
-            <RequireNivel codigo="rentas.registro-tributario">
+            <RequireNivel codigo={NIVELES_REGISTRO}>
               <Predio />
             </RequireNivel>
           }
         />
         <Route
-          path="/rentas/registro-tributario/predios/:id/declaracion"
+          path="/rentas/predios/:id/declaracion"
           element={
-            <RequireNivel codigo="rentas.registro-tributario">
+            <RequireNivel codigo="rentas.declaraciones">
               <RedirigeDjV1 />
             </RequireNivel>
           }
         />
+        <Route
+          path="/rentas/declaraciones/buscar"
+          element={
+            <RequireNivel codigo="rentas.declaraciones">
+              <Declaraciones />
+            </RequireNivel>
+          }
+        />
+        <Route
+          path="/rentas/declaraciones/nueva"
+          element={
+            <RequireNivel codigo="rentas.declaraciones">
+              <DjFormulario key="nueva" />
+            </RequireNivel>
+          }
+        />
+        <Route
+          path="/rentas/declaraciones/prorrogas"
+          element={
+            <RequireNivel codigo="rentas.declaraciones">
+              <Prorrogas />
+            </RequireNivel>
+          }
+        />
+        <Route
+          path="/rentas/declaraciones/declaracion-predial/:hrId/:dpId"
+          element={
+            <RequireNivel codigo={NIVELES_REGISTRO}>
+              <DeclaracionPredial />
+            </RequireNivel>
+          }
+        />
+        <Route
+          path="/rentas/declaraciones/valores/:id"
+          element={
+            <RequireNivel codigo={NIVELES_REGISTRO}>
+              <ValorImprimible />
+            </RequireNivel>
+          }
+        />
+        <Route
+          path="/rentas/declaraciones/:id"
+          element={
+            <RequireNivel codigo={NIVELES_REGISTRO}>
+              <FichaDj />
+            </RequireNivel>
+          }
+        />
+        <Route
+          path="/rentas/declaraciones/:id/editar"
+          element={
+            <RequireNivel codigo="rentas.declaraciones">
+              <DjFormulario key="editar" />
+            </RequireNivel>
+          }
+        />
+        <Route
+          path="/rentas/maestros/direcciones"
+          element={
+            <RequireNivel codigo={NIVELES_DIRECCIONES}>
+              <Direcciones />
+            </RequireNivel>
+          }
+        />
+        <Route
+          path="/rentas/maestros/direcciones/nueva"
+          element={
+            <RequireNivel codigo={NIVELES_DIRECCIONES}>
+              <FichaDireccion key="nueva" />
+            </RequireNivel>
+          }
+        />
+        <Route
+          path="/rentas/maestros/direcciones/:id"
+          element={
+            <RequireNivel codigo={NIVELES_DIRECCIONES}>
+              <FichaDireccion />
+            </RequireNivel>
+          }
+        />
+        {/* M3: los enlaces viejos de Registro Tributario llevan a la ruta nueva. */}
+        <Route path="/rentas/registro-tributario/*" element={<RedirigeRegistroTributario />} />
         <Route
           path="/rentas/control-recaudacion/valores/:id"
           element={
@@ -316,14 +343,6 @@ function App() {
           element={
             <RequireNivel codigo="rentas.fiscalizacion">
               <FichaInspeccion />
-            </RequireNivel>
-          }
-        />
-        <Route
-          path="/rentas/registro-tributario/valores/:id"
-          element={
-            <RequireNivel codigo="rentas.registro-tributario">
-              <ValorImprimible />
             </RequireNivel>
           }
         />
