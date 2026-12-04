@@ -273,8 +273,11 @@ export function incrementoNivel(nivel: string, inc: ParametrosV2['incrementoPiso
   return piso !== null && piso >= inc.desdePiso ? new D(inc.pct) : new D(0);
 }
 
-// V05: valor × cantidad × factor de oficialización, depreciado con la tabla del año (la clasificación
-// es la del primer nivel del predio; sin niveles, casa habitación). Sin código: el valor declarado.
+// V05: valor × cantidad × factor de oficialización, depreciado con la tabla del año. El RNT (RM
+// 172-2016-VIVIENDA, arts. 30 y 33.2) no da a las obras clasificación propia: la tabla 01–04 del
+// Anexo I la fija el uso de la edificación, así que se usa la del primer nivel (sin niveles, casa
+// habitación) con material, estado y antigüedad de la obra (arts. 13.1 y 28). Sin código: el valor
+// declarado.
 export function valorizarObra(
   o: ObraDatos,
   clasificacion: string,

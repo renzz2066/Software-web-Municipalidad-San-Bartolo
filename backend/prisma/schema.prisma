@@ -38,6 +38,15 @@ enum EstadoCuenta {
   COACTIVO
   ANULADO
   EXTORNADO
+  // Descargos (rentas-descargos-v1): deuda dada de baja por un documento DESC
+  // (prescripción/exoneración/corrección); distinto de ANULADO (anulación de DJ).
+  DESCARGADO
+}
+
+// Estado del documento de descargo (specs/rentas-descargos-v1.md, decisión 1).
+enum EstadoDescargo {
+  VIGENTE
+  EXTORNADO
 }
 
 enum MedioPago {
@@ -283,6 +292,8 @@ model Usuario {
   licenciasModificadas       Licencia[]          @relation("LicenciaModificadoPor")
   declaracionesCreadas       DeclaracionJurada[] @relation("DeclaracionCreadoPor")
   declaracionesModificadas   DeclaracionJurada[] @relation("DeclaracionModificadoPor")
+  descargosCreados           Descargo[]          @relation("DescargoCreadoPor")
+  descargosExtornados        Descargo[]          @relation("DescargoExtornadoPor")
   fiscalizacionesCreadas     Fiscalizacion[]     @relation("FiscalizacionCreadoPor")
   fiscalizacionesModificadas Fiscalizacion[]     @relation("FiscalizacionModificadoPor")
   fiscalizador               Fiscalizador?
@@ -416,11 +427,12 @@ model Contribuyente {
   coactivoExps     CoactivoExp[]
   licencias        Licencia[]
   declaraciones    DeclaracionJurada[]
-  djPresentadas    DjPresentada[]
-  prorrogasDj      ProrrogaDj[]
-  djAdquirienteEn  DjAdquiriente[]            @relation("DjAdquirientePersona")
-  determinaciones  Determinacion[]
+  djPresentadas   DjPresentada[]
+  prorrogasDj     ProrrogaDj[]
+  djAdquirienteEn DjAdquiriente[]            @relation("DjAdquirientePersona")
+  determinaciones Determinacion[]
   puntajesCobranza PuntajeCobranza[]
+  descargos       Descargo[]
 
   @@index([numDoc])
   @@index([nombreCompleto])
@@ -1507,6 +1519,9 @@ model CuentaCorriente {
   // Determinación v2 que la generó (specs/rentas-nucleo-v2.md, Fase 5); null = cálculo v1 u otro origen.
   determinacionId  Int?
   determinacion    Determinacion?   @relation(fields: [determinacionId], references: [id], onDelete: Restrict)
+  // Descargo que generó esta cuota de derecho (specs/rentas-descargos-v1.md, K3); null = deuda común.
+  descargoId       Int?
+  descargo         Descargo?        @relation(fields: [descargoId], references: [id], onDelete: Restrict)
   createdAt        DateTime         @default(now())
   updatedAt        DateTime         @updatedAt
   creadoPorId      Int?
@@ -1519,15 +1534,70 @@ model CuentaCorriente {
   convenioDeudas   ConvenioDeuda[]   @relation("ConvenioDeudaOrigen")
   valorDetalles    ValorDet[]
   coactivoDetalles CoactivoDet[]
+  descargoCuotas   DescargoCuota[]
   ajustes          CuentaCorriente[] @relation("AjusteCuenta")
 
   @@index([contribuyenteId, anioFiscal])
   @@index([ajusteDeId])
   @@index([determinacionId])
+  @@index([descargoId])
   @@index([predioId, anioFiscal])
   @@index([tributoId, anioFiscal])
   @@index([estado])
   @@map("cuenta_corriente")
+}
+
+// ============================================================
+// DESCARGOS (specs/rentas-descargos-v1.md). Estilo Lurín S_DESCARGOS:
+// cabecera (documento con correlativo) + detalle por cuota. Nada se borra:
+// el extorno restaura cada cuota a su estadoAnterior.
+// ============================================================
+
+model Descargo {
+  id              Int            @id @default(autoincrement())
+  anio            Int
+  numero          String         @db.VarChar(6) // 000001 (serie DESC)
+  contribuyenteId Int
+  contribuyente   Contribuyente  @relation(fields: [contribuyenteId], references: [id], onDelete: Restrict)
+  motivo          String         @db.VarChar(20) // PRESCRIPCION | EXONERACION | CORRECCION | OTRO
+  detalle         String?        @db.VarChar(500) // obligatorio con motivo OTRO
+  fecha           DateTime       @default(now())
+  totalDeuda      Decimal        @db.Decimal(12, 2)
+  derecho         Decimal        @default(0) @db.Decimal(10, 2)
+  estado          EstadoDescargo @default(VIGENTE)
+  motivoExtorno   String?        @db.VarChar(200)
+  extornadoPorId  Int?
+  extornadoPor    Usuario?       @relation("DescargoExtornadoPor", fields: [extornadoPorId], references: [id], onDelete: Restrict)
+  fechaExtorno    DateTime?
+  createdAt       DateTime       @default(now())
+  creadoPorId     Int?
+  creadoPor       Usuario?       @relation("DescargoCreadoPor", fields: [creadoPorId], references: [id], onDelete: Restrict)
+
+  cuotas          DescargoCuota[]
+  cuentasDerecho  CuentaCorriente[]
+
+  @@unique([anio, numero])
+  @@index([contribuyenteId, fecha])
+  @@index([motivo])
+  @@index([estado])
+  @@map("descargos")
+}
+
+// Una fila por cuota desafectada. Sin unique (cuentaCorrienteId): tras un extorno la cuota
+// puede volver a descargarse; la garantía de no repetir la da el updateMany de K1.
+model DescargoCuota {
+  id                Int            @id @default(autoincrement())
+  descargoId        Int
+  descargo          Descargo       @relation(fields: [descargoId], references: [id], onDelete: Restrict)
+  cuentaCorrienteId Int
+  cuentaCorriente   CuentaCorriente @relation(fields: [cuentaCorrienteId], references: [id], onDelete: Restrict)
+  importe           Decimal        @db.Decimal(12, 2)
+  estadoAnterior    EstadoCuenta
+  createdAt         DateTime       @default(now())
+
+  @@index([descargoId])
+  @@index([cuentaCorrienteId])
+  @@map("descargo_cuotas")
 }
 
 // Caja (specs/caja-v1.md, decisión 1). Ref SIMUN: pagos.dbf (una fila por cuota, NROMOV agrupa),

@@ -5,7 +5,7 @@ import { Prisma } from '@prisma/client';
 // emisiones simultáneas nunca reciben el mismo número, y si la transacción se revierte
 // el número vuelve a quedar libre (sin huecos).
 
-export type SerieCorrelativo = 'OP' | 'RD' | 'RM' | 'CONV' | 'MEMO' | 'REC' | 'FIS' | 'DJ'; // REC = recibos de caja; FIS = expedientes de fiscalización; DJ = DJ presentadas (J02)
+export type SerieCorrelativo = 'OP' | 'RD' | 'RM' | 'CONV' | 'MEMO' | 'REC' | 'FIS' | 'DJ' | 'DESC'; // REC = recibos de caja; FIS = expedientes de fiscalización; DJ = DJ presentadas (J02); DESC = descargos (rentas-descargos-v1)
 
 const DIGITOS = 6;
 
