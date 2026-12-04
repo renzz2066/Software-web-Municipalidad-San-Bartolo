@@ -50,6 +50,8 @@ import { ReciboImprimible } from './pages/caja/ReciboImprimible'
 import { Extornos } from './pages/caja/Extornos'
 import { Reportes } from './pages/caja/Reportes'
 import { CierreCaja, CierreImprimible } from './pages/caja/CierreCaja'
+import { Descargos } from './pages/rentas/descargos/Descargos'
+import { DescargoImprimible } from './pages/rentas/descargos/DescargoImprimible'
 import { AppShell } from './components/layout/AppShell'
 import { RecepcionTransferencia } from './pages/coactiva/recepcion-transferencia/RecepcionTransferencia'
 import { AsignarValores } from './pages/coactiva/asignar-valores/AsignarValores'
@@ -69,6 +71,7 @@ const PAGINAS_SUBMODULO: Record<string, ReactNode> = {
   'rentas.calculo-masivo': <CalculoMasivo />,
   'rentas.control-recaudacion': <ControlRecaudacion />,
   'rentas.fiscalizacion': <Fiscalizacion />,
+  'rentas.descargos': <Descargos />,
   'utilitarios.calculadora': <Calculadora />,
   'utilitarios.calendario': <Calendario />,
   'utilitarios.buscador': <BuscadorUniversal />,
@@ -380,6 +383,14 @@ function App() {
           element={
             <RequireNivel codigo="caja">
               <ReciboImprimible />
+            </RequireNivel>
+          }
+        />
+        <Route
+          path="/rentas/descargos/:id"
+          element={
+            <RequireNivel codigo="rentas.descargos">
+              <DescargoImprimible />
             </RequireNivel>
           }
         />

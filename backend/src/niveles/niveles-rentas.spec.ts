@@ -4,6 +4,7 @@ import { NivelGuard } from '../auth/guards/nivel.guard.js';
 import { ContribuyentesController } from '../contribuyentes/contribuyentes.controller.js';
 import { DeclaracionesController } from '../declaraciones/declaraciones.controller.js';
 import { PrediosController } from '../predios/predios.controller.js';
+import { EstadoCuentaController } from '../rentas/estado-cuenta/estado-cuenta.controller.js';
 import { lecturaRegistro, NIVELES_REGISTRO } from './niveles-rentas.js';
 
 // specs/rentas-pantallas-lurin-v1.md, M2 y D-a: leer con cualquiera de los tres niveles,
@@ -54,5 +55,18 @@ describe('Niveles de Personas, Predios y DJ', () => {
   it('sin ninguno de los tres (ni el nivel viejo) no entra', () => {
     expect(puede(['rentas.registro-tributario'], ContribuyentesController, 'findOne')).toBe(false);
     expect(puede([], PrediosController, 'buscar')).toBe(false);
+  });
+
+  it('Descargos (K6) busca al contribuyente y ve su deuda, pero no lo edita', () => {
+    const SOLO_DESCARGOS = ['rentas.descargos'];
+    expect(puede(SOLO_DESCARGOS, ContribuyentesController, 'buscar')).toBe(true);
+    expect(puede(SOLO_DESCARGOS, EstadoCuentaController, 'generar')).toBe(true);
+    expect(puede(SOLO_DESCARGOS, ContribuyentesController, 'findOne')).toBe(false);
+    expect(puede(SOLO_DESCARGOS, ContribuyentesController, 'create')).toBe(false);
+    for (const niveles of [SOLO_PERSONAS, SOLO_PREDIOS, SOLO_DJ]) {
+      expect(puede(niveles, ContribuyentesController, 'buscar')).toBe(true);
+      expect(puede(niveles, EstadoCuentaController, 'generar')).toBe(true);
+    }
+    expect(puede(['rentas.registro-tributario'], EstadoCuentaController, 'generar')).toBe(false);
   });
 });

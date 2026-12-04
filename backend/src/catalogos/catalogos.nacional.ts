@@ -1,6 +1,12 @@
 // Valores con que nace cada base (specs/rentas-nucleo-v2.md, Fase 0). Los siembra prisma/seed.ts
-// sin pisar lo que la muni ya editó. Son el marco nacional o la práctica común: el contenido real
-// de los catálogos de Lurín está pendiente de pedir.
+// sin pisar lo que la muni ya editó. Son el marco nacional o la práctica común, completados con el
+// contenido real de los catálogos de SIMUN/Lurín (base SistemaIntegralMunicipal): solo se agregan
+// los ítems que Lurín usa y aquí faltan; los códigos propios no cambian (decisión: aditivo).
+// Fuentes Lurín: tb_documentos_personas, tb_uso_predio_urbano/rustico, tb_subusos,
+// tb_direcciones_unicas_variables, tb_tipos_dire_via, S_MAESTROS.tb_tipo_zonas, tb_ubicacion,
+// S_RENTAS.tb_tipo_documentos_adjuntos, S_RENTAS.tb_tipo_documentos_transferencia.
+// No se copian: perfiles (P12, taxonomía propia), motivos/sub-motivos DJ (nuestro set es superset
+// jerárquico) y los 32 usos de Lurín completos (se agregan solo los equivalentes, ver USO_PREDIO).
 // `sistema`: el código depende de esa fila (validación, conversión de datos, reglas): no se desactiva.
 import { GrupoCatalogo } from '@prisma/client';
 
@@ -29,6 +35,10 @@ export const CATALOGOS_NACIONALES: Partial<Record<GrupoCatalogo, ItemNacional[]>
     { codigo: 'PASAPORTE', nombre: 'Pasaporte', abreviatura: 'PAS', sistema: true },
     { codigo: 'CPP', nombre: 'Carné de permiso temporal de permanencia', abreviatura: 'CPP' },
     { codigo: 'SIN_DOCUMENTO', nombre: 'Sin documento', abreviatura: 'S/D', sistema: true },
+    // Lurín registra LE, LM y CIP además de DNI/RUC/CE (tb_documentos_personas).
+    { codigo: 'LE', nombre: 'Libreta de enrolamiento', abreviatura: 'LE' },
+    { codigo: 'LM', nombre: 'Libreta militar', abreviatura: 'LM' },
+    { codigo: 'CIP', nombre: 'Carné de identidad personal', abreviatura: 'CIP' },
   ],
   [G.TIPO_CONTACTO]: [
     { codigo: 'EMAIL', nombre: 'Correo electrónico', atributos: { formato: 'EMAIL' }, sistema: true },
@@ -61,6 +71,7 @@ export const CATALOGOS_NACIONALES: Partial<Record<GrupoCatalogo, ItemNacional[]>
     { codigo: 'PRICO', nombre: 'Principal contribuyente', abreviatura: 'PRICO' },
     { codigo: 'MECO', nombre: 'Mediano contribuyente', abreviatura: 'MECO' },
     { codigo: 'PECO', nombre: 'Pequeño contribuyente', abreviatura: 'PECO' },
+    { codigo: 'POR_EVALUAR', nombre: 'Por evaluar' }, // clasificación de Lurín aún sin determinar
   ],
   [G.BENEFICIO]: [
     inafecto('INAF_GOBIERNO', 'Gobierno central, regional o local'),
@@ -97,6 +108,11 @@ export const CATALOGOS_NACIONALES: Partial<Record<GrupoCatalogo, ItemNacional[]>
     { codigo: 'DPTO', nombre: 'Departamento', abreviatura: 'Dpto.', sistema: true },
     { codigo: 'INTERIOR', nombre: 'Interior', abreviatura: 'Int.' },
     { codigo: 'TIENDA', nombre: 'Tienda', abreviatura: 'Tda.' },
+    // Componentes que usa Lurín y faltan (tb_direcciones_unicas_variables: 15 en total).
+    { codigo: 'NUM_AUX', nombre: 'Número auxiliar', abreviatura: 'N°Aux.' },
+    { codigo: 'DEPOSITO', nombre: 'Depósito', abreviatura: 'Depos.' },
+    { codigo: 'EDIFICIO', nombre: 'Edificio', abreviatura: 'Edif.' },
+    { codigo: 'ESTACIONAMIENTO', nombre: 'Estacionamiento', abreviatura: 'Estac.' },
   ],
   [G.TIPO_VIA]: [
     { codigo: 'AV', nombre: 'Avenida', abreviatura: 'Av.', sistema: true },
@@ -107,6 +123,13 @@ export const CATALOGOS_NACIONALES: Partial<Record<GrupoCatalogo, ItemNacional[]>
     { codigo: 'MALECON', nombre: 'Malecón', abreviatura: 'Mlc.' },
     { codigo: 'ALAMEDA', nombre: 'Alameda', abreviatura: 'Alam.' },
     { codigo: 'CARRETERA', nombre: 'Carretera', abreviatura: 'Carr.' },
+    // De la lista limpia de vías de Lurín (dbo.tb_tipos_dire_via).
+    { codigo: 'AUTOPISTA', nombre: 'Autopista', abreviatura: 'Aut.' },
+    { codigo: 'BOULEVAR', nombre: 'Bulevar', abreviatura: 'Blvd.' },
+    { codigo: 'PARQUE', nombre: 'Parque', abreviatura: 'Pq.' },
+    { codigo: 'PLAZA', nombre: 'Plaza', abreviatura: 'Plza.' },
+    { codigo: 'CAMINO', nombre: 'Camino', abreviatura: 'Cam.' },
+    { codigo: 'QUEBRADA', nombre: 'Quebrada', abreviatura: 'Qbda.' },
   ],
   [G.TIPO_HABILITACION]: [
     { codigo: 'URB', nombre: 'Urbanización', abreviatura: 'Urb.' },
@@ -118,6 +141,15 @@ export const CATALOGOS_NACIONALES: Partial<Record<GrupoCatalogo, ItemNacional[]>
     { codigo: 'CP', nombre: 'Centro poblado', abreviatura: 'C.P.' },
     { codigo: 'RES', nombre: 'Residencial', abreviatura: 'Res.' },
     { codigo: 'PARC', nombre: 'Parcelación', abreviatura: 'Parc.' },
+    // Tipos de habilitación de Lurín que faltan (S_MAESTROS.tb_tipo_zonas).
+    { codigo: 'UNID_VECINAL', nombre: 'Unidad vecinal', abreviatura: 'Un. Vec.' },
+    { codigo: 'CONJ_HABIT', nombre: 'Conjunto habitacional', abreviatura: 'Conj. Hab.' },
+    { codigo: 'ZONA_INDUS', nombre: 'Zona industrial', abreviatura: 'Z. Ind.' },
+    { codigo: 'GRUPO', nombre: 'Grupo', abreviatura: 'Grupo' },
+    { codigo: 'CASERIO', nombre: 'Caserío', abreviatura: 'Caserío' },
+    { codigo: 'FUNDO', nombre: 'Fundo', abreviatura: 'Fundo' },
+    { codigo: 'ZONA', nombre: 'Zona', abreviatura: 'Zona' },
+    { codigo: 'PUEBLO', nombre: 'Pueblo', abreviatura: 'Pueblo' },
   ],
   [G.FRECUENCIA_BARRIDO]: [
     { codigo: 'DIARIA', nombre: 'Diaria' },
@@ -129,6 +161,9 @@ export const CATALOGOS_NACIONALES: Partial<Record<GrupoCatalogo, ItemNacional[]>
     { codigo: 'FRENTE', nombre: 'Frente a parque' },
     { codigo: 'CERCA', nombre: 'Cerca de parque' },
     { codigo: 'LEJOS', nombre: 'Lejos de parque' },
+    // Lurín (dbo.tb_ubicacion) distingue frente/cerca de áreas verdes, otras zonas y ninguno.
+    { codigo: 'OTRAS_ZONAS', nombre: 'Otras zonas' },
+    { codigo: 'NINGUNO', nombre: 'Ninguno' },
   ],
   [G.CONDICION_PROPIEDAD]: [
     { codigo: 'PROPIETARIO_UNICO', nombre: 'Propietario único', sistema: true },
@@ -152,6 +187,17 @@ export const CATALOGOS_NACIONALES: Partial<Record<GrupoCatalogo, ItemNacional[]>
     { codigo: 'COCHERA', nombre: 'Cochera o estacionamiento' },
     { codigo: 'TERRENO', nombre: 'Terreno sin construir' },
     { codigo: 'OTROS', nombre: 'Otros usos' },
+    // Equivalentes de usos de Lurín (tb_uso_predio_urbano/rustico) que aquí no existían.
+    // Los demás ya tienen casa: "20-ESTAC,COCHERA,GAR" → COCHERA, "19/25-TERRENO…" → TERRENO,
+    // "06/24-DEFENSA…" → ESTATAL, "16-ASISTENCIA GRATUITA" → SALUD, "09-TEMPLO" → CULTO.
+    { codigo: 'MUSEO', nombre: 'Museo' },
+    { codigo: 'ALMACEN', nombre: 'Almacén' },
+    { codigo: 'AZOTEA', nombre: 'Azotea' },
+    { codigo: 'DEMOLIDO', nombre: 'Predio demolido' },
+    { codigo: 'DEPORTIVO', nombre: 'Campo deportivo' },
+    { codigo: 'RECREATIVO', nombre: 'Centro recreacional' },
+    { codigo: 'FINANCIERO', nombre: 'Entidad financiera' },
+    { codigo: 'CULTURAL', nombre: 'Centro cultural' },
   ],
   [G.SUB_USO_PREDIO]: [
     { codigo: 'CASA_UNIFAMILIAR', nombre: 'Vivienda unifamiliar', padre: 'CASA' },
@@ -164,6 +210,9 @@ export const CATALOGOS_NACIONALES: Partial<Record<GrupoCatalogo, ItemNacional[]>
     { codigo: 'SRV_HOSPEDAJE', nombre: 'Hospedaje u hotel', padre: 'SERVICIOS' },
     { codigo: 'IND_TALLER', nombre: 'Taller', padre: 'INDUSTRIA' },
     { codigo: 'IND_FABRICA', nombre: 'Fábrica', padre: 'INDUSTRIA' },
+    // Sub-usos de Lurín (dbo.tb_subusos: BOTICA y HOSTAL).
+    { codigo: 'COM_BOTICA', nombre: 'Botica o farmacia', padre: 'COMERCIO' },
+    { codigo: 'SRV_HOSTAL', nombre: 'Hostal', padre: 'SERVICIOS' },
   ],
   // Tipo por defecto: DECLARATIVA en todo lo que crea o cambia la obligación. El manual llama
   // informativas a la inscripción, el descargo y el cambio de características; cada muni lo ajusta.
@@ -215,6 +264,11 @@ export const CATALOGOS_NACIONALES: Partial<Record<GrupoCatalogo, ItemNacional[]>
     { codigo: 'PODER', nombre: 'Carta poder' },
     { codigo: 'COPIA_DOCUMENTO', nombre: 'Copia del documento de identidad' },
     { codigo: 'OTROS', nombre: 'Otros' },
+    // Documentos que adjunta Lurín a la DJ (S_RENTAS.tb_tipo_documentos_adjuntos).
+    { codigo: 'AUTOAVALUO', nombre: 'Autoavaluo anterior' },
+    { codigo: 'NUMERACION', nombre: 'Certificado de numeración' },
+    { codigo: 'SENTENCIA', nombre: 'Sentencia judicial' },
+    { codigo: 'CONST_ADJUD', nombre: 'Constancia de adjudicación' },
   ],
   [G.TIPO_DOC_TRANSFERENCIA]: [
     { codigo: 'ESCRITURA', nombre: 'Escritura pública' },
@@ -223,6 +277,7 @@ export const CATALOGOS_NACIONALES: Partial<Record<GrupoCatalogo, ItemNacional[]>
     { codigo: 'RESOLUCION_JUDICIAL', nombre: 'Resolución judicial' },
     { codigo: 'SUCESION', nombre: 'Sucesión intestada o testamento inscrito' },
     { codigo: 'ADJUDICACION', nombre: 'Acta de adjudicación' },
+    { codigo: 'RESOL_GERENCIA', nombre: 'Resolución de gerencia' }, // S_RENTAS.tb_tipo_documentos_transferencia
     { codigo: 'OTROS', nombre: 'Otros' },
   ],
 };
